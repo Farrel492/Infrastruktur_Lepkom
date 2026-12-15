@@ -1,0 +1,3235 @@
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142c42">
+<title>Panduan Operasional Server — Lab Lepkom</title>
+<meta name="description" content="Panduan interaktif infrastruktur Lab Lepkom: mapping rack server, denah mapping VM ruangan 121–125, letak VM tiap server, prosedur menyalakan & mematikan server, dan monitor VM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#0d2031;
+    --navy-900:#132b40;
+    --navy-800:#1a3851;
+    --ink:#1a2c3f;
+    --ink-2:#2a4056;
+    --muted:#5d7186;
+    --line:#d7e0e9;
+    --sheet:#eef2f7;
+    --card:#ffffff;
+    --green:#1f8a6e;
+    --green-strong:#16705a;
+    --green-soft:#eefaf5;
+    --green-line:#7bcab5;
+    --red:#c94a40;
+    --red-strong:#a5372e;
+    --red-soft:#fdf0ee;
+    --red-line:#eba9a2;
+    --orange:#ec8a31;
+    --blue:#256f9a;
+    --font-head:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --shadow-card:0 22px 46px -34px rgba(15,35,55,.55);
+
+    /* Server badge palette for VM floorplan */
+    --s1-bg:#e8f2fc; --s1-ink:#195685; --s1-line:#9ec6eb; --s1-solid:#236fa8;
+    --s2-bg:#e6f7f1; --s2-ink:#146850; --s2-line:#8fd5be; --s2-solid:#1e8c6c;
+    --s5-bg:#f0ecfc; --s5-ink:#51388f; --s5-line:#beb0ea; --s5-solid:#684bb3;
+    --s6-bg:#e6f6f9; --s6-ink:#165e6d; --s6-line:#8fd0de; --s6-solid:#1d7e91;
+    --s7-bg:#fff1e6; --s7-ink:#944914; --s7-line:#f0bc93; --s7-solid:#c86723;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 12% -8%, rgba(55,137,158,.28), transparent 62%),
+      radial-gradient(900px 480px at 102% 12%, rgba(34,146,116,.16), transparent 58%),
+      var(--navy-900);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button,input{font:inherit}
+  button{color:inherit}
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  [hidden]{display:none !important}
+  ::selection{background:rgba(45,161,131,.25)}
+
+  .svg-sprite{position:absolute;width:0;height:0;overflow:hidden}
+  .icon{
+    width:18px;height:18px;flex:0 0 auto;
+    fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  }
+  :focus-visible{outline:3px solid #2f8ab5;outline-offset:2px}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 20px;border-radius:999px;border:1.5px solid transparent;
+    font-weight:700;font-size:14px;line-height:1.2;text-decoration:none;cursor:pointer;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,filter .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn .icon{width:16px;height:16px}
+  .btn-navy{background:#18334b;color:#fff;box-shadow:0 14px 24px -16px rgba(12,32,50,.9)}
+  .btn-navy:hover{background:#112940}
+  .btn-outline{background:#fff;color:var(--ink);border-color:#cbd8e4}
+  .btn-outline:hover{border-color:#9db1c4;box-shadow:0 12px 22px -18px rgba(15,35,55,.55)}
+  .btn-sm{padding:10px 14px;font-size:12.5px}
+  .btn-block{width:100%}
+  .btn-mode{background:var(--mode,#1f8a6e);color:#fff;box-shadow:0 12px 20px -14px var(--mode,#1f8a6e)}
+  .btn-mode:hover{background:var(--mode-strong,#16705a);box-shadow:0 14px 24px -14px var(--mode-strong,#16705a)}
+  .btn-soft{
+    background:#f3f7fb;color:#24435c;border-color:#d2dfeb;
+  }
+  .btn-soft:hover{background:#e8f0f7;border-color:#b8cbdd}
+  .step-actions .btn-mode,
+  .step-actions .btn-soft{
+    width:100%;border-radius:12px;padding:10px 11px;font-size:12.5px;
+    white-space:normal;line-height:1.25;text-align:center;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header{
+    position:sticky;top:0;z-index:60;
+    background:rgba(13,32,49,.92);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .header-inner{
+    position:relative;width:min(1320px,calc(100% - 36px));margin:0 auto;
+    height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:#fff;min-width:0}
+  .brand-mark{
+    width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,#30a888,#1c6d82);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 20px -10px rgba(0,0,0,.65);
+  }
+  .brand-mark .icon{width:22px;height:22px}
+  .brand-text strong{
+    display:block;font-family:var(--font-head);font-weight:800;font-size:15px;
+    letter-spacing:.1em;line-height:1;color:#fff;
+  }
+  .brand-text span{display:block;margin-top:3px;font-size:11px;letter-spacing:.04em;color:#a8bfd2;line-height:1.1}
+
+  .nav{display:flex;align-items:center;gap:14px}
+  .nav-links{display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:0}
+  .nav-links a{
+    display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;
+    color:#cfdde8;font-weight:600;font-size:13.5px;text-decoration:none;
+    transition:background .18s ease,color .18s ease;
+  }
+  .nav-links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .nav-links a:not(.nav-cta-mobile).is-active{color:#fff;background:rgba(255,255,255,.13)}
+  .nav-mobile-only{display:none}
+  .header-cta{
+    padding:10px 16px;font-size:13px;border-radius:999px;
+    background:linear-gradient(145deg,#34ab8b,#229173);color:#fff;
+    box-shadow:0 12px 22px -14px rgba(0,0,0,.7);
+  }
+  .header-cta:hover{filter:brightness(1.05)}
+  .nav-toggle{
+    display:none;width:42px;height:42px;border-radius:12px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
+    align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer;
+  }
+  .nav-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:#eaf3fa;transition:transform .22s ease,opacity .2s ease}
+  .nav-toggle.is-open span:first-child{transform:translateY(3.5px) rotate(45deg)}
+  .nav-toggle.is-open span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+
+  /* ---------- Sheet ---------- */
+  .sheet{
+    width:min(1320px,calc(100% - 36px));margin:18px auto 36px;
+    padding:0 clamp(18px,4vw,52px) clamp(26px,4vw,44px);
+    background:
+      radial-gradient(1100px 470px at 50% -8%, #ffffff 0%, transparent 62%),
+      var(--sheet);
+    border-radius:32px;
+    box-shadow:0 36px 90px -46px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.08);
+    position:relative;
+  }
+  .noscript{
+    margin:20px 0 0;padding:12px 16px;border-radius:14px;
+    background:#fff4e8;border:1px solid #f0c9a3;color:#7d4a15;font-size:13px;font-weight:600;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{padding:clamp(36px,5.6vw,62px) 0 clamp(22px,3.4vw,34px);text-align:center;position:relative}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);color:var(--ink-2);
+    font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    box-shadow:0 14px 26px -24px rgba(15,35,55,.6);
+  }
+  .hero-eyebrow .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 4px rgba(30,138,109,.15);
+  }
+  .hero h1{
+    margin:22px auto 12px;max-width:1100px;
+    font-family:var(--font-head);font-weight:900;font-size:clamp(33px,5.2vw,64px);
+    line-height:.98;letter-spacing:-.035em;text-transform:uppercase;color:#1b3247;
+    text-wrap:balance;
+  }
+  .hero-sub{
+    margin:0 auto 14px;font-family:var(--font-head);font-weight:700;
+    font-size:clamp(13px,1.9vw,21px);letter-spacing:.045em;text-transform:uppercase;color:#223b52;
+  }
+  .hero-copy{max-width:740px;margin:0 auto;color:var(--muted);font-size:clamp(14px,1.4vw,16px);line-height:1.68}
+  .hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:26px}
+
+  .hero-stats{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;
+    max-width:1160px;margin:34px auto 0;text-align:left;
+  }
+  .stat{
+    display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:18px;min-width:0;
+    background:rgba(255,255,255,.82);border:1px solid #dbe4ed;
+    box-shadow:0 16px 30px -28px rgba(15,35,55,.55);
+  }
+  .stat-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center}
+  .stat-icon .icon{width:20px;height:20px}
+  .stat:nth-child(1) .stat-icon{background:#e7f6f0;color:#1b8066}
+  .stat:nth-child(2) .stat-icon{background:#e9f1fa;color:#2c6b9c}
+  .stat:nth-child(3) .stat-icon{background:#fff1e5;color:#b6611b}
+  .stat:nth-child(4) .stat-icon{background:#f1ecfa;color:#6a4ba4}
+  .stat:nth-child(5) .stat-icon{background:#e7f5f8;color:#1c7488}
+  .stat strong{display:block;font-family:var(--font-head);font-weight:800;font-size:19px;line-height:1;color:#1a3247}
+  .stat span{display:block;margin-top:4px;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--muted)}
+
+  /* ---------- Dual PC Control Important Callout ---------- */
+  .pc-dual-banner{
+    margin-top:22px;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+    max-width:1160px;margin-inline:auto;text-align:left;
+  }
+  .pc-role-card{
+    display:flex;align-items:flex-start;gap:13px;padding:16px 18px;border-radius:20px;
+    background:#fff;border:1.5px solid #d5e2ee;
+    box-shadow:0 18px 34px -30px rgba(15,35,55,.5);
+  }
+  .pc-role-card.role-asisten{border-left:5px solid #1f8a6e;background:linear-gradient(180deg,#ffffff,#f6fcfa)}
+  .pc-role-card.role-emergency{border-left:5px solid #d96b27;background:linear-gradient(180deg,#ffffff,#fffaf5)}
+  .pc-role-icon{
+    width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;
+  }
+  .role-asisten .pc-role-icon{background:#e5f7f0;color:#18755c}
+  .role-emergency .pc-role-icon{background:#fff0e3;color:#b85518}
+  .pc-role-tag{
+    display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
+    font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;
+  }
+  .role-asisten .pc-role-tag{background:#dff4ec;color:#156953}
+  .role-emergency .pc-role-tag{background:#fde8d7;color:#9e4510}
+  .pc-role-body h3{
+    margin:0 0 4px;font-family:var(--font-head);font-weight:800;font-size:15px;line-height:1.25;color:#1a3247;
+  }
+  .pc-role-body p{margin:0;font-size:13px;line-height:1.58;color:#42596e}
+  .pc-role-body strong{color:#1b3247}
+
+  /* ---------- Sections ---------- */
+  .section{padding-top:clamp(36px,5.4vw,62px);scroll-margin-top:90px}
+  .section-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+  .section-head > div:first-child{min-width:0}
+  .section-kicker{
+    display:flex;align-items:center;gap:9px;margin:0 0 10px;
+    font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#1e7a68;
+  }
+  .section-kicker::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor}
+  .section-kicker.kicker-red{color:#b3483e}
+  .section-kicker.kicker-blue{color:#256f9a}
+  .section-kicker.kicker-purple{color:#5d43a6}
+  .section-title{
+    margin:0;font-family:var(--font-head);font-weight:800;
+    font-size:clamp(26px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;color:#1a3247;
+  }
+  .section-desc{max-width:740px;margin:10px 0 0;color:var(--muted);font-size:15px;line-height:1.67}
+  .section-chip{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;
+    background:#fff;border:1px solid #d7e2ec;color:#3d556b;font-size:12px;font-weight:700;white-space:nowrap;
+    box-shadow:0 14px 26px -24px rgba(15,35,55,.5);
+  }
+  .section-chip .icon{width:15px;height:15px;color:#2b7b68}
+
+  /* ---------- Mapping ---------- */
+  .mapping-layout{display:grid;grid-template-columns:minmax(0,1fr) 375px;gap:24px;align-items:start}
+  .mapping-board{
+    padding:clamp(16px,2.6vw,32px) clamp(12px,2vw,26px) clamp(16px,2.2vw,26px);
+    border-radius:26px;border:1.5px solid #d9e3ed;
+    background-color:#f9fbfd;
+    background-image:radial-gradient(#dce6ef 1.1px,transparent 1.1px);
+    background-size:17px 17px;
+    box-shadow:0 24px 46px -40px rgba(15,35,55,.55);
+    min-width:0;
+  }
+
+  /* ---------- Rack cluster (shared) ---------- */
+  .rack-cluster{
+    --rack-h:540px;
+    --unit-h:32px;
+    --unit-font:13px;
+    display:grid;
+    grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+    grid-template-rows:minmax(0,1fr) auto;
+    column-gap:clamp(12px,2.2vw,26px);
+    row-gap:8px;
+    align-items:stretch;
+    width:100%;max-width:660px;margin-inline:auto;
+  }
+  .rack-wrap{display:flex;flex-direction:column;min-width:0;min-height:0;padding-bottom:10px}
+  .rack-title{
+    flex:0 0 auto;margin:0 0 10px;text-align:center;
+    font-family:var(--font-head);font-weight:800;font-size:clamp(12px,1.2vw,15px);
+    line-height:1.2;color:#1c344a;
+  }
+  .rack-cabinet{
+    position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:var(--rack-h);
+    padding:7px;border-radius:13px;
+    background:linear-gradient(180deg,#4a637a 0%,#395166 100%);
+    box-shadow:0 22px 36px -26px rgba(15,35,55,.7),inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(13,29,44,.45);
+  }
+  .rack-feet{
+    position:absolute;left:12%;right:12%;bottom:-8px;height:9px;
+    display:flex;justify-content:space-between;pointer-events:none;
+  }
+  .rack-feet::before,.rack-feet::after{
+    content:"";width:16%;max-width:38px;min-width:18px;height:9px;
+    background:#273b4d;border-radius:0 0 4px 4px;box-shadow:inset 0 -2px 2px rgba(0,0,0,.25);
+  }
+  .rack-inner{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+    padding:clamp(8px,1.1vw,13px) clamp(7px,.95vw,11px);
+    border-radius:7px;border:2px solid #91a5b7;
+    background:linear-gradient(180deg,#f3f7fa 0%,#e4ebf1 50%,#d8e2ea 100%);
+    box-shadow:inset 0 8px 14px -10px rgba(15,35,55,.5),inset 0 0 0 1px rgba(255,255,255,.6);
+  }
+  .rack-stack,.core-group{display:flex;flex-direction:column;gap:clamp(4px,.55vw,6px);min-height:0}
+  .core-group{gap:clamp(5px,.7vw,7px)}
+  .rack-space{flex:1 1 0;min-height:10px}
+  .rack-back .rack-space.top{flex:1.5 1 0}
+  .rack-back .rack-space.mid{flex:.7 1 0}
+  .rack-back .stopkontak-unit{margin-bottom:clamp(6px,1.2vw,14px)}
+  .rack-bottom-group{display:flex;flex-direction:column;flex:0 0 auto}
+  .rack-link{height:clamp(6px,.9vw,10px);display:flex;justify-content:center;gap:14px}
+  .rack-link span{width:2px;height:100%;background:#5d7488;border-radius:2px}
+
+  /* ---------- Rack units ---------- */
+  .rack-unit{
+    position:relative;width:100%;min-height:var(--unit-h);
+    padding:2px 20px 2px 7px;border-radius:6px;border:1.6px solid #7f96aa;
+    background:linear-gradient(180deg,#f5f8fa 0%,#d3dde6 100%);
+    color:#1c3348;font-family:var(--font-body);font-size:var(--unit-font);font-weight:700;
+    line-height:1.12;text-align:center;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 2px 4px rgba(20,40,60,.14),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease,background .18s ease;
+    user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  .rack-unit:hover{border-color:#496b86;background:linear-gradient(180deg,#ffffff 0%,#dde7ef 100%)}
+  .rack-unit:active{transform:translateY(1px)}
+  .rack-unit .unit-name{display:block}
+  .rack-unit .unit-sub{display:block;margin-top:1px;font-size:.84em;font-weight:600;line-height:1.1;color:#3c566d}
+  .rack-unit .led{
+    position:absolute;right:7px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;
+    border:1px solid rgba(15,35,50,.3);background:#98a7b5;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.4);
+  }
+  .rack-unit .led.on{background:#25c08d;border-color:#0e6f52;box-shadow:0 0 0 3px rgba(37,192,141,.18),0 0 8px rgba(37,192,141,.75)}
+  .rack-unit .led.off{background:#ef8b36;border-color:#a45016;box-shadow:0 0 0 3px rgba(239,139,54,.16)}
+  .rack-unit .led.warn{background:#e2ae2c;border-color:#97690a;box-shadow:0 0 0 3px rgba(226,174,44,.18)}
+  .rack-unit .led.unused{background:#a2afba;border-color:#77858f;box-shadow:none}
+
+  .rack-unit.is-unused{
+    background:repeating-linear-gradient(135deg,#e8edf1,#e8edf1 6px,#dfe6eb 6px,#dfe6eb 12px);
+    border-color:#aab8c4;color:#627588;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .rack-unit.is-unused .unit-sub{color:#748595}
+
+  .rack-unit.stopkontak-unit{
+    flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:6px;
+    padding:4px 6px 4px 8px;min-height:calc(var(--unit-h) + 10px);
+    background:linear-gradient(180deg,#f7f9fb,#dbe4eb);
+  }
+  .stopkontak-unit .unit-name{flex:1 1 auto;font-size:.92em;line-height:1.15}
+  .stopkontak-unit .outlet{
+    flex:0 0 auto;width:28px;height:36px;padding:4px 4px 3px;border-radius:5px;
+    border:1.5px solid #7f95a8;background:linear-gradient(180deg,#fbfcfd,#e5ecf2);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    box-shadow:inset 0 1px 0 #fff;
+  }
+  .stopkontak-unit .socket{width:11px;height:8px;border-radius:2px;background:#3b5063;box-shadow:inset 0 1px 2px rgba(0,0,0,.55)}
+  .stopkontak-unit .rocker{
+    width:15px;height:15px;border-radius:3px;display:grid;place-items:center;
+    font-family:var(--font-mono);font-size:7px;font-weight:800;line-height:1;color:#fff;
+    transition:background .2s ease,box-shadow .2s ease;
+  }
+  .stopkontak-unit.is-on .rocker{
+    background:linear-gradient(180deg,#ee675b,#cf4a3f);border:1px solid #8f2d25;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 7px rgba(238,103,91,.7);
+  }
+  .stopkontak-unit.is-off .rocker{
+    background:linear-gradient(180deg,#d7a09a,#b97972);border:1px solid #8a544e;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  }
+
+  .rack-unit.ups-unit{
+    flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:6px;
+    padding:4px 6px 4px 10px;min-height:calc(var(--unit-h) + 12px);
+    background:linear-gradient(180deg,#f8fafc,#d6e0e8);
+  }
+  .ups-unit .unit-name{flex:1;font-size:1.02em;letter-spacing:.05em}
+  .ups-rocker{
+    flex:0 0 auto;width:27px;height:25px;border-radius:6px;display:grid;place-items:center;
+    font-family:var(--font-mono);font-size:13px;font-weight:800;line-height:1;color:#fff;
+    border:1.5px solid;transition:background .2s ease,box-shadow .2s ease;
+  }
+  .ups-rocker.on{background:linear-gradient(180deg,#3ab68e,#1f8b6c);border-color:#0f604b;box-shadow:0 0 0 3px rgba(58,182,142,.16)}
+  .ups-rocker.off{background:linear-gradient(180deg,#ec695c,#c9453b);border-color:#8d2d26;box-shadow:0 0 0 3px rgba(236,105,92,.16)}
+
+  .rack-unit.pc-control-unit{min-height:calc(var(--unit-h) + 10px);background:linear-gradient(180deg,#f8fafc,#d6e1e9);border-color:#6f879b}
+  .rack-unit.master-unit{margin-top:clamp(3px,.5vw,6px)}
+
+  #mappingRacks .rack-unit.is-selected{
+    border-color:#1d6f9a;z-index:2;
+    box-shadow:0 0 0 3px rgba(36,130,180,.22),0 4px 8px rgba(20,40,60,.18);
+  }
+  #simRacks .rack-unit.is-next{
+    border-color:var(--mode,#1f8a6e);z-index:2;
+    animation:nextPulse 1.9s ease-out infinite;
+  }
+  @keyframes nextPulse{
+    0%{box-shadow:0 0 0 0 var(--mode-ring,rgba(31,138,110,.45))}
+    70%{box-shadow:0 0 0 7px var(--mode-ring-0,rgba(31,138,110,0))}
+    100%{box-shadow:0 0 0 0 var(--mode-ring-0,rgba(31,138,110,0))}
+  }
+  .rack-unit.is-pulse{animation:unitPulse 1.1s ease-in-out 2}
+  @keyframes unitPulse{
+    0%,100%{box-shadow:0 2px 4px rgba(20,40,60,.14)}
+    50%{box-shadow:0 0 0 6px rgba(48,140,180,.35)}
+  }
+
+  .rack-legend{
+    grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:6px 14px;font-size:11.5px;font-weight:600;line-height:1.2;color:#586e82;
+  }
+  .legend-item{display:inline-flex;align-items:center;gap:6px}
+  .legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .legend-dot.on{background:#25c08d;box-shadow:0 0 0 3px rgba(37,192,141,.16)}
+  .legend-dot.off{background:#ef8b36;box-shadow:0 0 0 3px rgba(239,139,54,.16)}
+  .legend-dot.unused{background:#a2afba}
+  .legend-hint{display:inline-flex;align-items:center;gap:5px;color:#2a7d93;font-weight:700}
+  .legend-hint .icon{width:13px;height:13px}
+
+  /* ---------- Inspector ---------- */
+  .inspector{
+    position:sticky;top:92px;z-index:1;
+    padding:22px;border-radius:24px;background:#fff;border:1px solid #d9e3ec;
+    box-shadow:0 24px 50px -38px rgba(15,35,55,.55);
+  }
+  .inspector-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .inspector-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6a7e91}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;
+    font-size:11.5px;font-weight:700;line-height:1.2;background:#f1f5f8;color:#40556a;
+  }
+  .status-pill i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor}
+  .status-pill.tone-on{background:#e7f7f0;color:#176b55}
+  .status-pill.tone-on i{background:#1ea379;box-shadow:0 0 0 3px rgba(30,163,121,.16)}
+  .status-pill.tone-off{background:#fff2e6;color:#9b4a17}
+  .status-pill.tone-off i{background:#ec8329;box-shadow:0 0 0 3px rgba(236,131,41,.16)}
+  .status-pill.tone-warn{background:#fff7dc;color:#7d5b08}
+  .status-pill.tone-warn i{background:#dba21f;box-shadow:0 0 0 3px rgba(219,162,31,.16)}
+  .status-pill.tone-unused{background:#eef1f4;color:#6d7b88}
+  .status-pill.tone-unused i{background:#93a1ae}
+  .inspector-main{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+  .inspector-icon{
+    width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;
+    border:1px solid #d5e1eb;background:linear-gradient(145deg,#eef4f8,#e1ebf2);color:#24445f;
+  }
+  .inspector-icon .icon{width:22px;height:22px}
+  .inspector h3{margin:0;font-family:var(--font-head);font-weight:800;font-size:21px;line-height:1.15;color:#1a3247}
+  .inspector-type{margin:4px 0 0;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--muted)}
+  .inspector-desc{margin:0 0 15px;font-size:13.8px;line-height:1.62;color:#33495e}
+  .facts{display:grid;gap:8px;margin:0 0 14px;padding:0}
+  .fact{
+    display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:start;
+    padding:9px 12px;border-radius:12px;background:#f6f9fb;border:1px solid #e6edf3;
+  }
+  .fact dt{margin:0;padding-top:2px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.3;color:#6c7f91}
+  .fact dd{margin:0;font-size:12.8px;font-weight:500;line-height:1.5;color:#273d52}
+  .inspector-vm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .inspector-vm-tag{
+    display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;
+    background:#e8f1f8;border:1px solid #cde0ee;color:#1d4e70;
+    font-family:var(--font-mono);font-size:10.5px;font-weight:700;
+  }
+  .inspector-note{
+    display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;padding:11px 12px;border-radius:13px;
+    background:#f1faf6;border:1px solid #c6ebde;color:#255c4e;font-size:12.5px;line-height:1.55;
+  }
+  .inspector-note .icon{width:16px;height:16px;flex:0 0 16px;margin-top:2px}
+  .inspector-note.note-unused{background:#f3f6f9;border-color:#dde5ec;color:#5f7080}
+  .inspector-note.note-warn{background:#fff8ef;border-color:#f0cfa9;color:#7a4313}
+  .inspector-actions{display:grid;gap:8px}
+
+  /* ---------- Denah Mapping VM & Distribusi Server ---------- */
+  .denah-toolbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin-bottom:18px;padding:14px 16px;border-radius:20px;
+    background:#fff;border:1px solid #d8e3ed;
+    box-shadow:0 16px 32px -28px rgba(15,35,55,.45);
+  }
+  .denah-filter-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .denah-filter-label{
+    font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#62788d;margin-right:2px;
+  }
+  .srv-filter-btn{
+    display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;
+    border:1.5px solid #d5e0ea;background:#f8fafc;color:#334b61;
+    font-size:12.5px;font-weight:700;cursor:pointer;transition:all .18s ease;
+  }
+  .srv-filter-btn:hover{border-color:#9fb6ca;background:#fff}
+  .srv-filter-btn .srv-dot{
+    width:8px;height:8px;border-radius:50%;background:#93a4b4;
+  }
+  .srv-filter-btn[data-srv-filter="server-1"] .srv-dot{background:var(--s1-solid)}
+  .srv-filter-btn[data-srv-filter="server-2"] .srv-dot{background:var(--s2-solid)}
+  .srv-filter-btn[data-srv-filter="server-5"] .srv-dot{background:var(--s5-solid)}
+  .srv-filter-btn[data-srv-filter="server-6"] .srv-dot{background:var(--s6-solid)}
+  .srv-filter-btn[data-srv-filter="server-7"] .srv-dot{background:var(--s7-solid)}
+  .srv-filter-btn.is-active{
+    background:#18334b;border-color:#18334b;color:#fff;
+    box-shadow:0 10px 20px -14px rgba(15,35,55,.8);
+  }
+  .srv-filter-btn.is-active .srv-dot{box-shadow:0 0 0 2px rgba(255,255,255,.65)}
+  .srv-filter-count{
+    padding:2px 6px;border-radius:999px;background:rgba(15,35,55,.08);
+    font-family:var(--font-mono);font-size:10.5px;font-weight:700;
+  }
+  .srv-filter-btn.is-active .srv-filter-count{background:rgba(255,255,255,.18);color:#fff}
+
+  .r124-order-btn{
+    display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;
+    border:1.5px solid #e7c5a1;background:#fff8f1;color:#8c4814;
+    font-size:12px;font-weight:700;cursor:pointer;transition:all .18s ease;
+  }
+  .r124-order-btn:hover{background:#ffefe0;border-color:#daa774}
+  .r124-order-btn .icon{width:14px;height:14px}
+
+  .rooms-grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+    margin-bottom:24px;
+  }
+  .room-card{
+    padding:18px;border-radius:24px;background:#fff;border:1.5px solid #d7e3ed;
+    box-shadow:0 22px 44px -36px rgba(15,35,55,.55);
+    display:flex;flex-direction:column;gap:14px;min-width:0;
+  }
+  .room-card.room-rtl{
+    border-color:#e9c39b;
+    background:linear-gradient(180deg,#ffffff 0%,#fffcf8 100%);
+  }
+  .room-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .room-title-wrap{display:flex;align-items:center;gap:10px}
+  .room-badge{
+    width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#1d3d59,#132a3e);color:#fff;
+    font-family:var(--font-head);font-weight:800;font-size:13px;letter-spacing:.02em;
+  }
+  .room-rtl .room-badge{background:linear-gradient(145deg,#b5591c,#8b4111)}
+  .room-head h3{
+    margin:0;font-family:var(--font-head);font-weight:800;font-size:18px;line-height:1.15;color:#1a3247;
+  }
+  .room-sub{margin:3px 0 0;font-size:12px;font-weight:600;color:var(--muted)}
+  .room-dir-pill{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+    background:#eef4f9;border:1px solid #d6e3ee;color:#355068;
+    font-size:11px;font-weight:700;line-height:1.1;
+  }
+  .room-dir-pill.is-rtl{
+    background:#fff1e3;border-color:#f0c399;color:#934610;
+  }
+  .room-dir-pill .icon{width:13px;height:13px}
+
+  .room-axis{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:6px 11px;border-radius:10px;background:#f4f8fb;border:1px dashed #cfdce8;
+    font-size:11px;font-weight:700;color:#556d82;
+  }
+  .room-rtl .room-axis{background:#fff6ec;border-color:#ecc6a0;color:#8b4919}
+
+  .cols-strip{
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;
+  }
+  .col-cell{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    gap:6px;padding:10px 5px 9px;border-radius:14px;border:1.5px solid transparent;
+    cursor:pointer;text-align:center;min-width:0;
+    transition:transform .18s ease,box-shadow .18s ease,opacity .2s ease,border-color .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .col-cell:hover{transform:translateY(-2px);box-shadow:0 12px 20px -14px rgba(15,35,55,.45)}
+  .col-cell.srv-1{background:var(--s1-bg);color:var(--s1-ink);border-color:var(--s1-line)}
+  .col-cell.srv-2{background:var(--s2-bg);color:var(--s2-ink);border-color:var(--s2-line)}
+  .col-cell.srv-5{background:var(--s5-bg);color:var(--s5-ink);border-color:var(--s5-line)}
+  .col-cell.srv-6{background:var(--s6-bg);color:var(--s6-ink);border-color:var(--s6-line)}
+  .col-cell.srv-7{background:var(--s7-bg);color:var(--s7-ink);border-color:var(--s7-line)}
+
+  .col-cell.is-dim{opacity:.26;filter:grayscale(.35);transform:none}
+  .col-cell.is-highlight{
+    transform:translateY(-3px);
+    box-shadow:0 0 0 3px rgba(24,51,75,.22),0 14px 22px -14px rgba(15,35,55,.55);
+    border-color:#18334b;
+  }
+  .col-klabel{
+    font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.82;line-height:1;
+  }
+  .col-sbadge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:100%;padding:6px 4px;border-radius:9px;background:rgba(255,255,255,.78);
+    font-family:var(--font-head);font-weight:800;font-size:12px;line-height:1.1;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .col-power{
+    display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;line-height:1;
+  }
+  .col-power i{
+    width:6px;height:6px;border-radius:50%;background:#ec862d;
+  }
+  .col-power.is-on i{
+    background:#1fb988;box-shadow:0 0 0 2px rgba(31,185,136,.22);
+  }
+
+  .room-seq-summary{
+    margin:0;padding-top:10px;border-top:1px solid #e8eef4;
+    font-size:12px;line-height:1.5;color:#546b80;
+  }
+  .room-seq-summary strong{color:#1c344a;font-weight:700}
+
+  /* ---------- Server VM Location Distribution ---------- */
+  .srv-dist-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin:6px 0 14px;
+  }
+  .srv-dist-head h3{
+    margin:0;font-family:var(--font-head);font-weight:800;font-size:20px;color:#1a3247;
+  }
+  .srv-dist-head span{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .srv-dist-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;
+  }
+  .srv-dist-card{
+    padding:16px;border-radius:20px;background:#fff;border:1.5px solid #d8e3ed;
+    box-shadow:0 18px 34px -30px rgba(15,35,55,.5);
+    display:flex;flex-direction:column;gap:11px;cursor:pointer;text-align:left;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .srv-dist-card:hover{transform:translateY(-2px);border-color:#9fb8ce}
+  .srv-dist-card.is-active{
+    border-color:#18334b;
+    box-shadow:0 0 0 3px rgba(24,51,75,.16),0 20px 36px -26px rgba(15,35,55,.6);
+  }
+  .srv-dist-card.is-unused-card{
+    background:#f6f8fa;border-style:dashed;cursor:default;opacity:.88;
+  }
+  .srv-dist-card.is-unused-card:hover{transform:none;border-color:#d8e3ed}
+  .srv-dist-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .srv-dist-name{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--font-head);font-weight:800;font-size:15.5px;color:#1a3247;
+  }
+  .srv-swatch{width:11px;height:11px;border-radius:4px;background:#95a5b4}
+  .srv-swatch.s1{background:var(--s1-solid)}
+  .srv-swatch.s2{background:var(--s2-solid)}
+  .srv-swatch.s5{background:var(--s5-solid)}
+  .srv-swatch.s6{background:var(--s6-solid)}
+  .srv-swatch.s7{background:var(--s7-solid)}
+  .srv-count-pill{
+    padding:4px 8px;border-radius:999px;background:#eef3f8;color:#365068;
+    font-family:var(--font-mono);font-size:11px;font-weight:700;
+  }
+  .srv-loc-list{
+    list-style:none;margin:0;padding:0;display:grid;gap:6px;
+  }
+  .srv-loc-list li{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:6px 9px;border-radius:9px;background:#f6f9fc;border:1px solid #e7eef4;
+    font-size:12px;color:#334a60;
+  }
+  .srv-loc-room{font-weight:700;color:#1b3349}
+  .srv-loc-cols{font-family:var(--font-mono);font-size:11px;font-weight:700;color:#255f85}
+  .srv-dist-foot{
+    margin-top:auto;padding-top:9px;border-top:1px solid #e8eef4;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11.5px;font-weight:700;color:#586f84;
+  }
+
+  /* ---------- Simulator ---------- */
+  .sim-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .segmented{
+    display:inline-flex;align-items:center;gap:4px;padding:5px;border-radius:999px;
+    background:#fff;border:1px solid #d7e2ec;box-shadow:0 14px 28px -24px rgba(15,35,55,.5);
+  }
+  .seg-btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:0;border-radius:999px;
+    background:transparent;color:#5a6f83;font-family:var(--font-body);font-weight:700;font-size:13.5px;
+    line-height:1.1;white-space:nowrap;cursor:pointer;transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+  }
+  .seg-btn:hover{color:#1c3247;background:#f1f5f9}
+  .seg-btn .icon{width:15px;height:15px}
+  .seg-btn.seg-on.is-active{background:linear-gradient(145deg,#2da183,#1e8569);color:#fff;box-shadow:0 10px 20px -12px rgba(30,138,109,.8)}
+  .seg-btn.seg-off.is-active{background:linear-gradient(145deg,#dc5c4f,#c4473d);color:#fff;box-shadow:0 10px 20px -12px rgba(200,75,65,.8)}
+  .sim-tools-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .progress-chip{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;
+    background:#fff;border:1px solid #d7e2ec;color:#344d63;font-size:12.5px;font-weight:700;white-space:nowrap;
+  }
+  .progress-chip .spark{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#27a184,#d05349)}
+  .btn-reset{
+    display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;
+    background:#fff;border:1px solid #cdd9e4;color:#334b61;font-weight:700;font-size:13px;cursor:pointer;
+    transition:border-color .2s ease,background .2s ease;
+  }
+  .btn-reset:hover{border-color:#a9bbcb;background:#f8fafc}
+  .btn-reset .icon{width:14px;height:14px}
+
+  .procedure-panel{
+    --mode:#1f8a6e;
+    --mode-strong:#16705a;
+    --mode-soft:#eefaf5;
+    --mode-border:#7bcab5;
+    --mode-tint:#e0f4ed;
+    --mode-glow:rgba(31,138,110,.14);
+    --mode-ring:rgba(31,138,110,.45);
+    --mode-ring-0:rgba(31,138,110,0);
+    --mode-header-a:#2ea184;
+    --mode-header-b:#1f836a;
+    border-radius:28px;border:2px solid var(--mode-border);background:var(--mode-soft);
+    overflow:hidden;box-shadow:0 28px 60px -44px rgba(15,35,55,.6);
+    transition:border-color .35s ease,background .35s ease;
+  }
+  .procedure-panel[data-mode="off"]{
+    --mode:#c94a40;
+    --mode-strong:#a5372e;
+    --mode-soft:#fdf0ee;
+    --mode-border:#eba9a2;
+    --mode-tint:#fae2de;
+    --mode-glow:rgba(201,74,64,.14);
+    --mode-ring:rgba(201,74,64,.45);
+    --mode-ring-0:rgba(201,74,64,0);
+    --mode-header-a:#dc5a4d;
+    --mode-header-b:#c7463c;
+  }
+  .procedure-header{
+    position:relative;padding:23px clamp(18px,3vw,32px) 27px;text-align:center;color:#fff;
+    background:linear-gradient(135deg,var(--mode-header-a),var(--mode-header-b));
+  }
+  .procedure-kicker{display:block;margin-bottom:7px;font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.84}
+  .procedure-title{
+    margin:0;font-family:var(--font-head);font-weight:800;
+    font-size:clamp(22px,3.3vw,35px);line-height:1.1;letter-spacing:.01em;text-transform:uppercase;
+  }
+  .procedure-sub{margin:8px 0 0;font-size:13px;font-weight:500;line-height:1.45;opacity:.93}
+  .procedure-progress{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(8,30,24,.18)}
+  .procedure-progress span{display:block;height:100%;width:0;border-radius:0 99px 99px 0;background:#fff;transition:width .4s ease}
+  .procedure-body{padding:clamp(16px,2.8vw,34px)}
+
+  .procedure-board{
+    display:grid;gap:18px 22px;
+    grid-template-columns:minmax(188px,.85fr) minmax(0,2.25fr) minmax(268px,1fr);
+    align-items:stretch;
+  }
+  .procedure-board[data-mode="on"]{
+    grid-template-areas:"s1 racks s3" "s1 racks s4" ". racks s2";
+    grid-template-rows:auto auto minmax(0,1fr);
+  }
+  .procedure-board[data-mode="off"]{
+    grid-template-areas:"s3 racks s1" "s3 racks s2";
+    grid-template-rows:minmax(0,1fr) auto;
+  }
+  .procedure-board > .rack-cluster{grid-area:racks;min-width:0}
+  .step-1{grid-area:s1}
+  .step-2{grid-area:s2}
+  .step-3{grid-area:s3}
+  .step-4{grid-area:s4}
+  .procedure-board[data-mode="on"] .step-1{align-self:end}
+  .procedure-board[data-mode="on"] .step-2{align-self:end}
+  .procedure-board[data-mode="on"] .step-3{align-self:start}
+  .procedure-board[data-mode="on"] .step-4{align-self:start}
+  .procedure-board[data-mode="off"] .step-1{align-self:start}
+  .procedure-board[data-mode="off"] .step-2{align-self:end}
+  .procedure-board[data-mode="off"] .step-3{align-self:end}
+
+  .step-card{
+    min-width:0;padding:15px 15px 14px;border-radius:20px;
+    background:rgba(255,255,255,.95);border:1.5px solid #d8e3ec;
+    box-shadow:0 14px 28px -26px rgba(15,35,55,.45);
+    transition:border-color .25s ease,box-shadow .25s ease,opacity .25s ease,background .25s ease;
+  }
+  .step-card.is-current{
+    border-color:var(--mode);
+    box-shadow:0 0 0 4px var(--mode-glow),0 18px 34px -24px rgba(15,35,55,.5);
+  }
+  .step-card.is-done{border-color:var(--mode-border);background:#fff}
+  .step-card.is-locked{opacity:.84;background:rgba(255,255,255,.7);box-shadow:none}
+
+  .step-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .step-num{
+    flex:0 0 29px;width:29px;height:29px;margin-top:1px;border-radius:50%;
+    display:grid;place-items:center;background:#e7eef4;color:#3a5368;
+    font-family:var(--font-head);font-weight:800;font-size:14px;line-height:1;
+  }
+  .step-card.is-current .step-num,.step-card.is-done .step-num{background:var(--mode);color:#fff}
+  .step-card.is-done .step-num{background:var(--mode-strong)}
+  .step-title{
+    flex:1;margin:0;padding-top:2px;font-family:var(--font-head);font-weight:800;
+    font-size:clamp(14px,1.32vw,16px);line-height:1.22;letter-spacing:.005em;
+    text-transform:uppercase;color:#1b3349;
+  }
+  .step-mark{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    background:var(--mode-tint);color:var(--mode);
+  }
+  .step-mark .icon{width:13px;height:13px;stroke-width:2.6}
+  .step-mark.is-locked-mark{background:#eef2f6;color:#7c8e9f}
+  .step-desc{margin:0 0 11px;font-size:13px;line-height:1.58;color:#344b61}
+  .step-card.is-locked .step-desc{color:#627588}
+  .step-callout{
+    margin:0 0 11px;padding:8px 10px;border-radius:10px;
+    background:#fff7ed;border:1px solid #f1cca3;color:#7e4312;
+    font-size:11.5px;line-height:1.48;font-weight:600;
+  }
+  .step-callout.callout-green{
+    background:#eef9f4;border-color:#bce3d3;color:#1a5d4a;
+  }
+
+  .subchecks{list-style:none;display:grid;gap:6px;margin:0 0 12px;padding:0}
+  .subchecks li{display:flex;align-items:flex-start;gap:7px;font-size:12px;font-weight:600;line-height:1.4;color:#627588}
+  .subcheck-box{
+    width:16px;height:16px;flex:0 0 16px;margin-top:1px;border-radius:5px;
+    border:1.5px solid #c8d5e1;background:#fff;color:#fff;display:grid;place-items:center;
+  }
+  .subcheck-box .icon{width:10px;height:10px;stroke-width:3}
+  .subchecks li.ok{color:var(--mode-strong)}
+  .subchecks li.ok .subcheck-box{background:var(--mode);border-color:var(--mode)}
+
+  .seq-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 12px}
+  .seq-chip{
+    display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:7px;
+    background:#eef3f7;border:1px solid #e0e8ef;color:#5d7285;
+    font-size:10.5px;font-weight:800;letter-spacing:.02em;line-height:1;white-space:nowrap;
+  }
+  .seq-chip.is-done{background:var(--mode-tint);border-color:var(--mode-border);color:var(--mode-strong)}
+  .seq-chip.is-next{background:var(--mode);border-color:var(--mode);color:#fff}
+  .seq-chip.is-auto{border-style:dashed}
+  .seq-chip small{font-size:8.5px;font-weight:700;opacity:.85}
+  .seq-arrow{font-size:10px;line-height:1;color:#9cafbf}
+
+  .step-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .step-done-note,.step-lock-note{
+    display:flex;align-items:flex-start;gap:7px;margin-top:11px;padding:9px 10px;border-radius:11px;
+    font-size:12px;font-weight:700;line-height:1.4;
+  }
+  .step-done-note{background:var(--mode-tint);border:1px solid var(--mode-border);color:var(--mode-strong)}
+  .step-lock-note{background:#f2f5f8;border:1px solid #e0e7ee;color:#7a8b9b}
+  .step-done-note .icon,.step-lock-note .icon{width:14px;height:14px;flex:0 0 14px;margin-top:1px}
+  .step-target{
+    display:flex;align-items:flex-start;gap:7px;margin-top:11px;padding-top:10px;
+    border-top:1px dashed #dbe4ec;font-size:11px;font-weight:700;line-height:1.4;letter-spacing:.01em;color:#587086;
+  }
+  .step-target .icon{width:13px;height:13px;flex:0 0 13px;margin-top:1px;color:var(--mode)}
+
+  .completion-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    margin-top:22px;padding:16px 18px;border-radius:18px;background:#fff;
+    border:2px solid var(--mode);box-shadow:0 20px 34px -30px rgba(15,35,55,.55);
+  }
+  .completion-left{display:flex;align-items:center;gap:12px;min-width:0}
+  .completion-icon{
+    width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;
+    background:var(--mode);color:#fff;
+  }
+  .completion-icon .icon{width:21px;height:21px;stroke-width:2.6}
+  .completion-text{min-width:0}
+  .completion-text strong{
+    display:block;margin-bottom:2px;font-family:var(--font-head);font-weight:800;
+    font-size:15px;line-height:1.3;color:#193147;
+  }
+  .completion-text span{display:block;font-size:13px;line-height:1.5;color:#4d6479}
+  .sim-footnote{
+    display:flex;align-items:flex-start;gap:8px;margin:14px 2px 0;
+    font-size:12px;font-weight:500;line-height:1.55;color:#687c8f;
+  }
+  .sim-footnote .icon{width:15px;height:15px;flex:0 0 15px;margin-top:2px;color:#5b8da6}
+
+  /* ---------- VM Monitor ---------- */
+  .vm-notice-grid{
+    display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:16px;
+  }
+  .vm-notice{
+    display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px;
+    background:#fff;border:1px solid #d7e3ed;border-left:4px solid #2f8bb5;
+    box-shadow:0 16px 32px -30px rgba(15,35,55,.4);
+    color:#354c62;font-size:13px;line-height:1.58;
+  }
+  .vm-notice.notice-amber{border-left-color:#d96b27;background:#fffcf9}
+  .vm-notice > .icon{width:20px;height:20px;flex:0 0 20px;margin-top:2px;color:#2f8bb5}
+  .vm-notice.notice-amber > .icon{color:#c95e1c}
+  .vm-notice p{margin:0}
+  .vm-notice strong{color:#1b3349;font-weight:700}
+  .vm-notice em{font-style:normal;font-weight:700;color:#1b3349}
+
+  .vm-console{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    margin-bottom:16px;padding:15px 18px;border-radius:18px;
+    background:linear-gradient(135deg,#173249,#102638);color:#e6f0f7;
+    box-shadow:0 22px 40px -30px rgba(10,28,44,.8);
+  }
+  .vm-console.is-outage{
+    background:linear-gradient(135deg,#47251a,#2b1712);
+    box-shadow:0 0 0 2px rgba(239,139,54,.45),0 22px 40px -30px rgba(10,28,44,.8);
+  }
+  .vm-console.is-flash{animation:consoleFlash 1.2s ease}
+  @keyframes consoleFlash{
+    0%,100%{box-shadow:0 22px 40px -30px rgba(10,28,44,.8)}
+    40%{box-shadow:0 0 0 4px rgba(76,184,224,.3),0 22px 40px -30px rgba(10,28,44,.8)}
+  }
+  .vm-console-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+  .console-unit-badge{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:11px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  }
+  .console-unit-badge strong{font-family:var(--font-head);font-weight:800;font-size:12.5px;color:#fff}
+  .console-status{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;
+    background:rgba(255,255,255,.08);color:#c8d9e6;font-size:10.5px;font-weight:700;line-height:1.1;
+  }
+  .console-status i{width:7px;height:7px;border-radius:50%;background:#93a5b5}
+  .console-status.is-on{background:rgba(54,190,146,.18);color:#a4eed6}
+  .console-status.is-on i{background:#39c497;box-shadow:0 0 0 3px rgba(57,196,151,.18)}
+  .console-status.is-off{background:rgba(238,137,54,.18);color:#ffd0a8}
+  .console-status.is-off i{background:#ef8b36}
+
+  .vm-console-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;line-height:1.4;color:#bfd2e0;min-width:0}
+  .vm-console-right strong{color:#fff;font-family:var(--font-mono);font-size:13px}
+  .outage-btn{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;
+    font-size:11.5px;font-weight:700;cursor:pointer;transition:all .18s ease;
+  }
+  .outage-btn:hover{background:rgba(255,255,255,.16)}
+  .outage-btn.is-active{
+    background:#e67329;border-color:#ffb07a;color:#fff;
+  }
+  .outage-btn .icon{width:14px;height:14px}
+  #vmHint{flex-basis:100%;color:#b8cde0;font-size:11.8px;margin-top:2px}
+
+  .vm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px}
+  .vm-card{
+    display:flex;flex-direction:column;min-width:0;overflow:hidden;
+    border-radius:22px;background:#fff;border:1px solid #d8e3ed;
+    box-shadow:0 20px 40px -34px rgba(15,35,55,.55);
+    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+  }
+  .vm-card:hover{transform:translateY(-2px);border-color:#c3d3e2;box-shadow:0 26px 46px -32px rgba(15,35,55,.55)}
+  .vm-screen{
+    position:relative;aspect-ratio:16/10;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 35%,#2a506b 0%,#173247 62%,#102538 100%);
+  }
+  .vm-screen::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+  .vm-screen img{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover}
+  .vm-placeholder{
+    position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:30px 18px 18px;text-align:center;color:#c7d9e8;
+  }
+  .vm-placeholder .icon{width:36px;height:36px;color:#87b7d3;opacity:.9}
+  .vm-placeholder strong{font-family:var(--font-head);font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#e6f0f8}
+  .vm-placeholder span{max-width:195px;font-size:11px;line-height:1.4;color:#9bb4c8}
+  .vm-screen-top{
+    position:absolute;top:10px;left:10px;right:10px;z-index:3;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none;
+  }
+  .vm-screen-top > *{pointer-events:auto}
+  .vm-state-chip{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;
+    background:rgba(10,25,38,.74);border:1px solid rgba(255,255,255,.14);color:#f0f6fa;
+    font-size:10.5px;font-weight:700;line-height:1.1;white-space:nowrap;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .vm-state-chip i{width:7px;height:7px;border-radius:50%;background:#ef8b36;box-shadow:0 0 0 3px rgba(239,139,54,.18)}
+  .vm-state-chip.is-on i{background:#3cc899;box-shadow:0 0 0 3px rgba(60,200,153,.2)}
+  .vm-screen-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .vm-img-btn{
+    display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.2);background:rgba(10,25,38,.74);color:#fff;
+    font-family:var(--font-body);font-size:10.5px;font-weight:700;line-height:1.1;cursor:pointer;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s ease;
+  }
+  .vm-img-btn:hover{background:rgba(25,55,80,.92)}
+  .vm-img-btn .icon{width:12px;height:12px}
+  .vm-img-btn.remove{padding:6px 7px}
+
+  .vm-body{display:flex;flex-direction:column;gap:11px;flex:1;padding:14px 16px 16px}
+  .vm-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .vm-id{
+    display:inline-block;padding:4px 7px;border-radius:6px;background:#eaf4f9;color:#2b6f8d;
+    font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;line-height:1.1;
+  }
+  .vm-host{font-size:10.5px;font-weight:700;color:#62788d}
+  .vm-body h3{margin:0;font-family:var(--font-head);font-weight:800;font-size:16.5px;line-height:1.2;color:#1a3247}
+  .vm-body p{margin:4px 0 0;font-size:12.5px;line-height:1.55;color:#5b6f83}
+  .vm-mini-cols{
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;
+    padding:7px;border-radius:11px;background:#f5f8fb;border:1px solid #e5edf4;
+  }
+  .vm-mini-col{
+    display:flex;flex-direction:column;align-items:center;padding:4px 2px;border-radius:6px;
+    font-family:var(--font-mono);font-size:9.5px;font-weight:700;line-height:1.15;
+    background:#fff;border:1px solid #dce6f0;color:#2c465e;
+  }
+  .vm-mini-col small{font-size:8px;color:#6d8194;font-weight:600}
+  .vm-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin-top:auto;padding-top:12px;border-top:1px solid #e8eef4;
+  }
+  .vm-foot-status{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;line-height:1.2;color:#9b4a17}
+  .vm-foot-status i{width:8px;height:8px;border-radius:50%;background:#ef8b36}
+  .vm-foot-status.is-on{color:#18725a}
+  .vm-foot-status.is-on i{background:#28b98d;box-shadow:0 0 0 3px rgba(40,185,141,.16)}
+  .vm-btn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+    border:1.5px solid transparent;font-family:var(--font-body);font-size:11.5px;font-weight:700;
+    line-height:1.1;white-space:nowrap;cursor:pointer;transition:transform .18s ease,filter .18s ease,background .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vm-btn .icon{width:13px;height:13px}
+  .vm-btn:hover{transform:translateY(-1px)}
+  .vm-btn.power-on{background:linear-gradient(145deg,#2ea283,#1e866a);color:#fff;box-shadow:0 10px 18px -12px rgba(30,138,109,.7)}
+  .vm-btn.power-off{background:linear-gradient(145deg,#dc5c4f,#c5483d);color:#fff;box-shadow:0 10px 18px -12px rgba(200,75,65,.7)}
+  .vm-btn.power-on:hover,.vm-btn.power-off:hover{filter:brightness(.96)}
+  .vm-btn.is-running{background:#e8f7f1;color:#176b55;border-color:#b2e1d2;cursor:default}
+  .vm-btn.is-running:hover{transform:none}
+  .vm-btn.is-offstate{background:#f3f5f8;color:#7b8c9b;border-color:#e0e7ee;cursor:default}
+  .vm-btn.is-offstate:hover{transform:none}
+  .vm-btn.is-locked{background:#f5f7fa;color:#788a9a;border:1.5px dashed #c9d5e0;cursor:not-allowed}
+  .vm-btn.is-locked:hover{transform:none}
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    display:grid;grid-template-columns:1.2fr .75fr 1.2fr;gap:26px;
+    margin-top:clamp(38px,5vw,58px);padding:clamp(22px,3.4vw,34px);
+    border-radius:26px;background:linear-gradient(135deg,#173249,#102638);color:#c7d7e4;
+  }
+  .footer-brand .brand{margin-bottom:14px}
+  .footer-brand p{margin:0;max-width:360px;font-size:13px;line-height:1.68;color:#a8bfd2}
+  .footer-col h4{
+    margin:0 0 11px;font-family:var(--font-head);font-weight:800;font-size:11.5px;
+    letter-spacing:.13em;text-transform:uppercase;color:#fff;
+  }
+  .footer-col ul{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+  .footer-col ul a{font-size:13px;font-weight:500;text-decoration:none;color:#b9cddd;transition:color .18s ease}
+  .footer-col ul a:hover{color:#fff}
+  .footer-proc{margin:0 0 9px;font-size:12.5px;line-height:1.62;color:#b9cddd}
+  .footer-proc:last-child{margin-bottom:0}
+  .footer-proc strong{color:#fff;font-weight:700}
+  .footer-bottom{
+    grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding-top:16px;border-top:1px solid rgba(255,255,255,.12);
+    font-size:11.5px;line-height:1.5;color:#8fa8bc;
+  }
+  .footer-actions-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .footer-btn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e6f1f9;
+    font-family:var(--font-body);font-size:11.5px;font-weight:700;cursor:pointer;transition:background .2s ease;
+  }
+  .footer-btn:hover{background:rgba(255,255,255,.14)}
+  .footer-btn .icon{width:13px;height:13px}
+
+  /* ---------- Toast & to-top ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;z-index:100;
+    display:flex;align-items:flex-start;gap:10px;
+    width:max-content;max-width:min(560px,calc(100vw - 32px));
+    padding:12px 15px;border-radius:14px;
+    background:#132b40;border:1px solid rgba(255,255,255,.15);color:#f1f7fb;
+    font-size:13px;font-weight:600;line-height:1.5;
+    box-shadow:0 22px 45px -20px rgba(0,0,0,.7);
+    opacity:0;pointer-events:none;transform:translate(-50%,18px);
+    transition:opacity .25s ease,transform .25s ease;
+  }
+  .toast.is-visible{opacity:1;transform:translate(-50%,0)}
+  .toast-icon{
+    width:20px;height:20px;flex:0 0 20px;margin-top:1px;border-radius:50%;
+    display:grid;place-items:center;background:rgba(154,216,255,.16);color:#9ad8ff;
+  }
+  .toast-icon .icon{width:12px;height:12px;stroke-width:2.4}
+  .toast.success .toast-icon{background:rgba(58,196,151,.22);color:#7ee7c5}
+  .toast.warn .toast-icon{background:rgba(239,139,54,.22);color:#ffc58f}
+  .toast-msg{flex:1;min-width:0}
+
+  .to-top{
+    position:fixed;right:18px;bottom:18px;z-index:55;
+    width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid #cfdbe7;background:#fff;color:#1d3a52;cursor:pointer;
+    box-shadow:0 14px 30px -14px rgba(15,35,55,.6);
+    opacity:0;visibility:hidden;transform:translateY(8px);
+    transition:opacity .25s ease,visibility .25s ease,transform .25s ease,background .2s ease;
+  }
+  .to-top.is-visible{opacity:1;visibility:visible;transform:none}
+  .to-top:hover{background:#f4f8fb}
+  .to-top .icon{width:18px;height:18px}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1120px){
+    .hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .procedure-board,
+    .procedure-board[data-mode="on"],
+    .procedure-board[data-mode="off"]{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      grid-template-rows:auto;
+      align-items:stretch;
+    }
+    .procedure-board[data-mode="on"]{grid-template-areas:"racks racks" "s1 s2" "s3 s4"}
+    .procedure-board[data-mode="off"]{grid-template-areas:"racks racks" "s1 s2" "s3 s3"}
+    .procedure-board .step-card{align-self:stretch !important}
+    .procedure-board > .rack-cluster{align-self:start}
+  }
+  @media (max-width:1020px){
+    .mapping-layout{grid-template-columns:minmax(0,1fr)}
+    .inspector{position:static}
+    .rooms-grid{grid-template-columns:minmax(0,1fr)}
+    .vm-notice-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:980px){
+    .nav-toggle{display:inline-flex}
+    .header-cta{display:none}
+    .nav-links{
+      position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:70;
+      display:none;flex-direction:column;align-items:stretch;gap:4px;
+      padding:10px;border-radius:18px;background:#132c42;border:1px solid rgba(255,255,255,.1);
+      box-shadow:0 24px 44px -18px rgba(0,0,0,.7);
+    }
+    .nav-links.open{display:flex}
+    .nav-links a{padding:12px 14px;border-radius:12px;font-size:15px}
+    .nav-links a:hover{background:rgba(255,255,255,.08)}
+    .nav-mobile-only{display:block}
+    .nav-links .nav-cta-mobile{
+      justify-content:center;margin-top:4px;
+      background:linear-gradient(145deg,#2ea283,#1e866a);color:#fff;font-weight:700;
+    }
+  }
+  @media (max-width:900px){
+    .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pc-dual-banner{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:680px){
+    .sheet{width:calc(100% - 20px);margin:10px auto 24px;border-radius:26px;padding:0 14px 22px}
+    .header-inner{width:calc(100% - 24px);height:64px}
+    .hero{padding:32px 0 22px}
+    .hero h1{margin-top:18px}
+    .hero-actions{margin-top:20px}
+    .hero-stats{gap:10px;margin-top:26px}
+    .stat{padding:12px;gap:10px;border-radius:15px}
+    .stat-icon{width:36px;height:36px;flex-basis:36px;border-radius:11px}
+    .stat-icon .icon{width:18px;height:18px}
+    .stat strong{font-size:18px}
+    .stat span{font-size:10.8px}
+    .section{padding-top:36px}
+    .section-head{margin-bottom:18px;gap:13px}
+    .section-desc{font-size:14px}
+    .mapping-board{padding:14px 10px 16px;border-radius:20px}
+    .inspector{padding:18px;border-radius:20px}
+    .fact{grid-template-columns:68px minmax(0,1fr);padding:9px 10px}
+    .cols-strip{gap:5px}
+    .col-cell{padding:8px 3px 7px;border-radius:11px}
+    .col-sbadge{font-size:10.5px;padding:5px 2px}
+    .col-klabel{font-size:9px}
+    .col-power span{display:none}
+    .sim-toolbar{gap:10px;margin-bottom:13px}
+    .sim-tools-right{gap:7px}
+    .procedure-header{padding:20px 16px 24px}
+    .procedure-body{padding:14px}
+    .step-card{padding:14px;border-radius:16px}
+    .completion-banner{padding:14px}
+    .vm-console{padding:12px 14px;border-radius:16px}
+    .site-footer{grid-template-columns:1fr;gap:20px;padding:22px 18px;border-radius:22px}
+    .footer-bottom{align-items:flex-start}
+    .toast{bottom:78px;font-size:12.5px;padding:11px 13px}
+    .procedure-board,
+    .procedure-board[data-mode="on"],
+    .procedure-board[data-mode="off"]{grid-template-columns:minmax(0,1fr)}
+    .procedure-board[data-mode="on"]{grid-template-areas:"racks" "s1" "s2" "s3" "s4"}
+    .procedure-board[data-mode="off"]{grid-template-areas:"racks" "s1" "s2" "s3"}
+    .procedure-board > .rack-cluster{max-width:560px}
+  }
+  @media (max-width:560px){
+    .rack-cluster{
+      --rack-h:430px;
+      --unit-h:25px;
+      --unit-font:10px;
+      column-gap:10px;row-gap:6px;
+    }
+    .rack-title{font-size:12px;margin-bottom:8px}
+    .rack-cabinet{padding:5px;border-radius:11px}
+    .rack-inner{padding:8px 6px;border-width:1.5px;border-radius:6px}
+    .rack-feet{bottom:-6px;height:7px}
+    .rack-feet::before,.rack-feet::after{height:7px;border-radius:0 0 3px 3px}
+    .rack-wrap{padding-bottom:8px}
+    .rack-unit{
+      padding:2px 15px 2px 5px;border-width:1.4px;border-radius:5px;
+      box-shadow:0 1px 3px rgba(20,40,60,.14),inset 0 1px 0 rgba(255,255,255,.7);
+    }
+    .rack-unit .unit-sub{font-size:.82em}
+    .rack-unit .led{right:4px;width:6px;height:6px;margin-top:-3px;border-width:1px}
+    .rack-unit .led.on{box-shadow:0 0 0 2px rgba(37,192,141,.16),0 0 5px rgba(37,192,141,.6)}
+    .rack-unit .led.off{box-shadow:0 0 0 2px rgba(239,139,54,.14)}
+    .rack-unit.stopkontak-unit{padding:3px 4px 3px 6px;gap:4px;min-height:calc(var(--unit-h) + 8px)}
+    .stopkontak-unit .outlet{width:22px;height:29px;padding:3px 3px 2px}
+    .stopkontak-unit .socket{width:9px;height:6px}
+    .stopkontak-unit .rocker{width:12px;height:12px;font-size:5.5px}
+    .rack-unit.ups-unit{padding:3px 4px 3px 8px;gap:4px;min-height:calc(var(--unit-h) + 8px)}
+    .ups-rocker{width:22px;height:20px;font-size:11px;border-radius:5px}
+    .rack-unit.pc-control-unit{min-height:calc(var(--unit-h) + 8px)}
+    .rack-link{height:6px;gap:10px}
+    .rack-legend{font-size:10px;gap:5px 10px;margin-top:2px}
+    .legend-hint .icon{width:11px;height:11px}
+    .seg-btn{padding:9px 11px;font-size:12px;gap:6px}
+    .seg-prefix{display:none}
+    .progress-chip,.btn-reset{padding:8px 11px;font-size:11.5px}
+    .procedure-title{font-size:21px}
+    .procedure-sub{font-size:12px}
+    .step-desc{font-size:12.5px}
+    .step-title{font-size:14px}
+    .completion-text strong{font-size:14px}
+    .completion-text span{font-size:12px}
+    .vm-notice{padding:12px 13px;font-size:12.5px}
+  }
+  @media (max-width:400px){
+    .hero-stats{grid-template-columns:minmax(0,1fr)}
+    .stat{padding:11px 12px}
+    .hero-actions .btn{width:100%}
+    .rack-cluster{--unit-font:9.4px;--rack-h:415px}
+  }
+
+  /* ---------- Motion & print ---------- */
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+  @media print{
+    body{background:#fff !important}
+    .site-header,.sim-toolbar,.to-top,.toast,.nav-toggle,.step-actions,.step-lock-note,.vm-screen-actions,.footer-actions-btns,.sim-footnote,.btn-reset,.outage-btn{display:none !important}
+    .sheet{width:100%;margin:0;padding:0;border-radius:0;box-shadow:none;background:#fff}
+    .hero{padding:16px 0 8px}
+    .section{padding-top:22px;break-inside:avoid}
+    .procedure-panel,.room-card,.srv-dist-card{box-shadow:none;break-inside:avoid}
+    .mapping-layout{grid-template-columns:minmax(0,1fr) 320px}
+    .inspector{position:static;box-shadow:none}
+    .vm-card,.step-card,.completion-banner{break-inside:avoid;box-shadow:none}
+    .site-footer{background:#fff;color:#1a2c3f;border:1px solid #ccd8e3}
+    .footer-col ul a,.footer-proc,.footer-brand p,.footer-bottom{color:#42586c}
+    .footer-col h4,.footer-proc strong{color:#1a2c3f}
+  }
+</style>
+</head>
+<body>
+
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M12 7.2v4.4M5.8 16.4l4.1-3.2M18.2 16.4l-4.1-3.2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7.2 6.4a8 8 0 1 0 9.6 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L4 6v14l5-2 6 2 5-2V4l-5 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M17 4l3 3-3 3"/><path d="M4 7h16"/><path d="M7 20l-3-3 3-3"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.7 9a8 8 0 1 1 1.1 7.2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-4-7 7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M17 16.5h2M12 13V8M8 5l4 3 4-3"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+  <symbol id="i-ups" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M13 7l-4 6h5l-1 4"/></symbol>
+  <symbol id="i-outlet" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9.5 8v3M14.5 8v3M9.5 15h5"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 16h10v5H7z"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#beranda" aria-label="Lab Lepkom — kembali ke beranda">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="icon"><use href="#i-server"></use></svg>
+      </span>
+      <span class="brand-text">
+        <strong>LEPKOM</strong>
+        <span>Lab Infrastructure</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#beranda">Beranda</a></li>
+        <li><a href="#mapping">Mapping Rack</a></li>
+        <li><a href="#denah-vm">Mapping VM</a></li>
+        <li><a href="#simulasi">Simulasi</a></li>
+        <li><a href="#vm">Monitor VM</a></li>
+        <li class="nav-mobile-only">
+          <a class="nav-cta-mobile" href="#simulasi">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+            Mulai Simulasi
+          </a>
+        </li>
+      </ul>
+      <a class="btn header-cta" href="#simulasi">
+        <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+        Mulai Simulasi
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Buka menu navigasi">
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<div class="sheet">
+  <noscript>
+    <div class="noscript">Halaman ini menggunakan JavaScript untuk mapping rack interaktif, denah VM ruangan, dan simulasi prosedur. Aktifkan JavaScript di browser Anda.</div>
+  </noscript>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="beranda" aria-labelledby="heroTitle">
+      <div class="hero-eyebrow"><span class="dot"></span> Lab Lepkom · Dokumen Infrastruktur</div>
+      <h1 id="heroTitle">Panduan Operasional Server</h1>
+      <p class="hero-sub">Prosedur Menyalakan &amp; Mematikan Server · Mapping Rack &amp; VM</p>
+      <p class="hero-copy">Satu halaman interaktif untuk memahami posisi fisik rack server, denah mapping VM pada Ruangan 121, 122, 124, dan 125 beserta letak VM di tiap server, serta simulasi prosedur menyalakan dan mematikan yang aman.</p>
+      <div class="hero-actions">
+        <a class="btn btn-navy" href="#simulasi">
+          <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+          Mulai Simulasi
+        </a>
+        <a class="btn btn-outline" href="#denah-vm">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+          Lihat Mapping VM Ruangan
+        </a>
+        <a class="btn btn-outline" href="#mapping">
+          <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>
+          Lihat Mapping Rack
+        </a>
+      </div>
+
+      <div class="hero-stats" aria-label="Ringkasan infrastruktur rack dan ruangan">
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-server"></use></svg></span>
+          <div><strong>6</strong><span>Server produksi aktif</span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-grid"></use></svg></span>
+          <div><strong>4 × 7</strong><span>Ruang (121–125) · 28 kolom VM</span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-network"></use></svg></span>
+          <div><strong>3</strong><span>Perangkat core jaringan</span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-eye"></use></svg></span>
+          <div><strong>1</strong><span>Master View Server</span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-power"></use></svg></span>
+          <div><strong>2 PC</strong><span>Kontrol Asisten &amp; Bawah Rack</span></div>
+        </div>
+      </div>
+
+      <!-- Catatan Penting: Perbedaan Fungsi 2 PC Control -->
+      <div class="pc-dual-banner" aria-label="Catatan penting pembagian tugas PC Control">
+        <div class="pc-role-card role-asisten">
+          <span class="pc-role-icon" aria-hidden="true"><svg class="icon"><use href="#i-monitor"></use></svg></span>
+          <div class="pc-role-body">
+            <span class="pc-role-tag">Operasional Harian · Menyalakan VM</span>
+            <h3>PC Control di Ruangan Asisten</h3>
+            <p><strong>PC Control untuk menyalakan VM berada di ruangan asisten.</strong> Digunakan setelah seluruh indikator pada Master View Server dipastikan menyala semua (serta untuk mematikan VM/server pada kondisi listrik normal).</p>
+          </div>
+        </div>
+        <div class="pc-role-card role-emergency">
+          <span class="pc-role-icon" aria-hidden="true"><svg class="icon"><use href="#i-ups"></use></svg></span>
+          <div class="pc-role-body">
+            <span class="pc-role-tag">Darurat Mati Lampu · Bawah Rack</span>
+            <h3>PC Control Server (Di Bawah Rack)</h3>
+            <p><strong>PC Control Server yang berada di bawah rack bertugas mematikan VM dan server</strong> apabila terjadi <strong>mati lampu</strong> (ditopang daya UPS) dan <strong>PC Control di ruangan asisten tidak menyala</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MAPPING RACK ===== -->
+    <section class="section" id="mapping" aria-labelledby="mappingTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Mapping Rack</p>
+          <h2 class="section-title" id="mappingTitle">Peta fisik rack server</h2>
+          <p class="section-desc">Dua tampilan rack — belakang untuk perangkat core dan stopkontak, depan untuk server, Master View, PC Control Server (bawah rack), dan UPS. Klik unit mana pun untuk melihat peran, letak VM yang dilayani, dan prosedurnya.</p>
+        </div>
+        <div class="section-chip">
+          <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>
+          2 tampilan · 14 unit
+        </div>
+      </div>
+      <div class="mapping-layout">
+        <div class="mapping-board">
+          <div class="rack-cluster" id="mappingRacks"></div>
+        </div>
+        <aside class="inspector" id="inspector" aria-live="polite" aria-atomic="true"></aside>
+      </div>
+    </section>
+
+    <!-- ===== DENAH MAPPING VM & LETAK VM TIAP SERVER ===== -->
+    <section class="section" id="denah-vm" aria-labelledby="denahTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker kicker-purple">Denah Ruangan &amp; Distribusi Host</p>
+          <h2 class="section-title" id="denahTitle">Mapping VM &amp; letak VM di tiap server</h2>
+          <p class="section-desc">Pemetaan penempatan VM berdasarkan denah kolom 1–7 pada Ruangan 121, 122, 124, dan 125 beserta rekap letak VM pada masing-masing server fisik. Klik filter server atau kolom ruangan untuk menyorot keterkaitannya dengan rack server.</p>
+        </div>
+        <div class="section-chip">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+          4 ruangan · 28 kolom VM
+        </div>
+      </div>
+
+      <div class="denah-toolbar" role="region" aria-label="Filter denah mapping VM">
+        <div class="denah-filter-group" id="srvFilterBar"></div>
+        <button type="button" class="r124-order-btn" id="toggleR124Order" title="Ubah tampilan urutan kolom Ruangan 124">
+          <svg class="icon" aria-hidden="true"><use href="#i-swap"></use></svg>
+          <span id="r124OrderLabel">R.124: Posisi Fisik Denah (K7 ← K1)</span>
+        </button>
+      </div>
+
+      <div class="rooms-grid" id="roomsGrid" aria-live="polite"></div>
+
+      <div class="srv-dist-head">
+        <h3>Letak VM di Masing-Masing Server</h3>
+        <span>Klik kartu server untuk menyorot kolom pada denah ruangan &amp; detail unit rack</span>
+      </div>
+      <div class="srv-dist-grid" id="srvDistGrid"></div>
+    </section>
+
+    <!-- ===== SIMULATOR ===== -->
+    <section class="section" id="simulasi" aria-labelledby="simTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker kicker-red">Simulasi Operasional</p>
+          <h2 class="section-title" id="simTitle">Latih prosedur di rack virtual</h2>
+          <p class="section-desc">Gunakan tombol pada kartu langkah atau klik langsung unit di rack. Indikator hijau menandakan menyala, oranye menandakan mati, dan abu-abu menandakan unit tidak dipakai.</p>
+        </div>
+      </div>
+
+      <div class="sim-toolbar">
+        <div class="segmented" role="group" aria-label="Pilih mode simulasi">
+          <button type="button" class="seg-btn seg-on is-active" data-mode-btn="on" aria-pressed="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-power"></use></svg>
+            <span><span class="seg-prefix">Cara </span>Menyalakan</span>
+          </button>
+          <button type="button" class="seg-btn seg-off" data-mode-btn="off" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-power"></use></svg>
+            <span><span class="seg-prefix">Cara </span>Mematikan</span>
+          </button>
+        </div>
+        <div class="sim-tools-right">
+          <span class="progress-chip"><i class="spark" aria-hidden="true"></i><span id="progressLabel">Progres 0/4 langkah</span></span>
+          <button type="button" class="btn-reset" id="resetSim">
+            <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="procedure-panel" id="procedurePanel" data-mode="on">
+        <div class="procedure-header">
+          <span class="procedure-kicker">Prosedur Interaktif</span>
+          <h3 class="procedure-title" id="procedureTitle">CARA MENYALAKAN SERVER</h3>
+          <p class="procedure-sub" id="procedureSub">Langkah aktif 1 dari 4 — NYALAKAN STOPKONTAK</p>
+          <div class="procedure-progress" aria-hidden="true"><span id="progressBar"></span></div>
+        </div>
+        <div class="procedure-body">
+          <div class="procedure-board" id="procedureBoard" data-mode="on">
+            <div class="rack-cluster" id="simRacks"></div>
+            <article class="step-card step-1" data-step="1"></article>
+            <article class="step-card step-2" data-step="2"></article>
+            <article class="step-card step-3" data-step="3"></article>
+            <article class="step-card step-4" data-step="4"></article>
+          </div>
+          <div class="completion-banner" id="completionBanner" hidden></div>
+        </div>
+      </div>
+      <p class="sim-footnote">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <span>Klik unit pada rack atau gunakan tombol langkah. Mengganti mode akan mereset simulasi ke kondisi awal — semua mati untuk cara menyalakan, semua menyala untuk cara mematikan. Status server juga langsung tersinkron ke Denah Mapping VM.</span>
+      </p>
+    </section>
+
+    <!-- ===== VM MONITOR ===== -->
+    <section class="section" id="vm" aria-labelledby="vmTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker kicker-blue">PC Control · Virtual Machine Monitor</p>
+          <h2 class="section-title" id="vmTitle">Monitor VM Lab Lepkom (Ruangan 121–125)</h2>
+          <p class="section-desc">Menampilkan grup VM tiap ruangan praktikum beserta pemetaan kolom servernya. Menyalakan VM dilakukan dari <strong>PC Control Ruangan Asisten</strong> setelah Master View terverifikasi, sedangkan <strong>PC Control Server (bawah rack)</strong> siap mematikan VM &amp; server saat darurat mati lampu.</p>
+        </div>
+      </div>
+
+      <div class="vm-notice-grid">
+        <div class="vm-notice notice-amber" role="note">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+          <p><strong>Catatan Penting PC Control:</strong> <em>PC Control di Ruangan Asisten</em> digunakan untuk menyalakan VM. Apabila terjadi <strong>mati lampu</strong> dan PC Control di ruangan asisten padam/tidak menyala, gunakan <em>PC Control Server di bagian bawah rack</em> (ditopang UPS) untuk mematikan seluruh VM dan server dengan aman.</p>
+        </div>
+        <div class="vm-notice" role="note">
+          <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+          <p><strong>Slot Pratinjau Gambar VM:</strong> Gunakan tombol <em>Isi gambar</em> pada kartu ruangan untuk memuat tangkapan layar tampilan manajemen VM (tersimpan lokal di browser Anda).</p>
+        </div>
+      </div>
+
+      <div class="vm-console" id="vmConsole" aria-live="polite">
+        <div class="vm-console-left">
+          <span class="console-unit-badge">
+            <svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg>
+            <strong>PC Control R. Asisten</strong>
+            <span class="console-status" id="asistenConsoleState"><i></i>Siaga</span>
+          </span>
+          <span class="console-unit-badge">
+            <svg class="icon" aria-hidden="true"><use href="#i-ups"></use></svg>
+            <strong>PC Control Server (Bawah)</strong>
+            <span class="console-status" id="vmConsoleState"><i></i>Nonaktif</span>
+          </span>
+        </div>
+        <div class="vm-console-right">
+          <span>Grup VM berjalan: <strong id="vmCount">0 / 4</strong></span>
+          <button type="button" class="outage-btn" id="outageToggle" aria-pressed="false" title="Uji skenario darurat mati lampu saat PC Control Ruangan Asisten padam">
+            <svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>
+            <span id="outageBtnText">Simulasi Mati Lampu: OFF</span>
+          </button>
+        </div>
+        <div id="vmHint">Aktifkan stopkontak, UPS, dan Master View untuk membuka kontrol penyalaan VM di Ruangan Asisten.</div>
+      </div>
+
+      <div class="vm-grid" id="vmGrid"></div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <a class="brand" href="#beranda" aria-label="Lab Lepkom">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-server"></use></svg></span>
+        <span class="brand-text">
+          <strong>LEPKOM</strong>
+          <span>Lab Infrastructure</span>
+        </span>
+      </a>
+      <p>Panduan operasional server Lab Lepkom — mapping rack fisik, denah mapping VM Ruangan 121–125 &amp; letak VM tiap server, prosedur menyalakan &amp; mematikan, dan monitor VM.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigasi</h4>
+      <ul>
+        <li><a href="#beranda">Beranda</a></li>
+        <li><a href="#mapping">Mapping Rack</a></li>
+        <li><a href="#denah-vm">Mapping VM Ruangan</a></li>
+        <li><a href="#simulasi">Simulasi Prosedur</a></li>
+        <li><a href="#vm">Monitor VM</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Ringkasan Prosedur &amp; PC Control</h4>
+      <p class="footer-proc"><strong>Menyalakan:</strong> Stopkontak → UPS (I) → Server 1 → 3 → 2 (auto) → 5 → 6 → 7 → Master View → Nyalakan VM dari <strong>PC Control R. Asisten</strong>.</p>
+      <p class="footer-proc"><strong>Mematikan:</strong> Matikan VM &amp; Server via PC Control (gunakan <strong>PC Control Server bawah rack</strong> jika mati lampu &amp; R. Asisten mati) → UPS (0) → Stopkontak.</p>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2025</span> Lab Lepkom · Simulasi interaktif untuk panduan operasional asisten &amp; teknisi.</span>
+      <span class="footer-actions-btns">
+        <button type="button" class="footer-btn" id="printBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
+          Cetak Panduan
+        </button>
+        <button type="button" class="footer-btn" id="backToTopBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+          Ke Atas
+        </button>
+      </span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+  <span class="toast-msg" id="toastMsg"></span>
+</div>
+
+<button type="button" class="to-top" id="toTop" aria-label="Kembali ke atas">
+  <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+</button>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+
+  const CORE_IDS = ['router-core', 'switch-core-1', 'switch-core-2'];
+  const START_ORDER = ['server-1', 'server-3', 'server-5', 'server-6', 'server-7'];
+  const ACTIVE_SERVERS = ['server-1', 'server-2', 'server-3', 'server-5', 'server-6', 'server-7'];
+  const ALL_SERVER_IDS = ['server-1', 'server-2', 'server-3', 'server-4', 'server-5', 'server-6', 'server-7'];
+  const VM_HOST_SERVERS = ['server-1', 'server-2', 'server-5', 'server-6', 'server-7'];
+  const VM_STORAGE_KEY = 'lepkom-vm-images-v2';
+
+  /* ---------- Denah Mapping VM per Ruangan (Kolom 1–7) ---------- */
+  const ROOM_MAPPINGS = [
+    {
+      room: '121',
+      title: 'Ruangan 121',
+      direction: 'ltr',
+      dirLabel: 'Kolom 1 → 7 (Kiri ke Kanan)',
+      axisLeft: 'Sisi Kiri · Kolom 1',
+      axisRight: 'Kolom 7 · Sisi Kanan',
+      /* Kolom 1..7: server 2, 7, 5, 6, 1, 5, 6 */
+      columns: [2, 7, 5, 6, 1, 5, 6],
+      note: 'Kolom 1–7 berurutan melayani VM di Server 2, 7, 5, 6, 1, 5, 6.'
+    },
+    {
+      room: '122',
+      title: 'Ruangan 122',
+      direction: 'ltr',
+      dirLabel: 'Kolom 1 → 7 (Kiri ke Kanan)',
+      axisLeft: 'Sisi Kiri · Kolom 1',
+      axisRight: 'Kolom 7 · Sisi Kanan',
+      /* Kolom 1..7: server 6, 1, 2, 7, 5, 6, 1 */
+      columns: [6, 1, 2, 7, 5, 6, 1],
+      note: 'Kolom 1–7 berurutan melayani VM di Server 6, 1, 2, 7, 5, 6, 1.'
+    },
+    {
+      room: '124',
+      title: 'Ruangan 124',
+      direction: 'rtl',
+      dirLabel: 'Urutan Fisik Denah: Kanan → Kiri',
+      axisLeft: 'Sisi Kiri Denah · Kolom 7',
+      axisRight: 'Kolom 1 · Sisi Kanan Denah',
+      /* Kolom 1..7: server 7, 5, 6, 1, 2, 7, 5 (urutan fisik pada denah dari kanan ke kiri) */
+      columns: [7, 5, 6, 1, 2, 7, 5],
+      note: 'Perhatian denah fisik: Kolom 1 dimulai dari sisi kanan ke Kolom 7 di sisi kiri (K1..K7: Server 7, 5, 6, 1, 2, 7, 5).'
+    },
+    {
+      room: '125',
+      title: 'Ruangan 125',
+      direction: 'ltr',
+      dirLabel: 'Kolom 1 → 7 (Kiri ke Kanan)',
+      axisLeft: 'Sisi Kiri · Kolom 1',
+      axisRight: 'Kolom 7 · Sisi Kanan',
+      /* Kolom 1..7: server 1, 2, 7, 5, 6, 1, 2 */
+      columns: [1, 2, 7, 5, 6, 1, 2],
+      note: 'Kolom 1–7 berurutan melayani VM di Server 1, 2, 7, 5, 6, 1, 2.'
+    }
+  ];
+
+  /* Hitung letak VM di masing-masing server secara otomatis dari denah */
+  function getServerLocations(srvNum) {
+    const list = [];
+    ROOM_MAPPINGS.forEach(rm => {
+      const cols = [];
+      rm.columns.forEach((s, idx) => {
+        if (s === srvNum) cols.push(idx + 1);
+      });
+      if (cols.length) {
+        list.push({
+          room: rm.room,
+          cols: cols,
+          rtl: rm.direction === 'rtl'
+        });
+      }
+    });
+    return list;
+  }
+
+  function formatServerSummary(srvNum) {
+    const locs = getServerLocations(srvNum);
+    if (!locs.length) return 'Tidak memetakan kolom VM praktikum R.121–125';
+    return locs.map(l => `R.${l.room} (Kolom ${l.cols.join(', ')})`).join(' · ');
+  }
+
+  const VM_DEFS = ROOM_MAPPINGS.map(rm => ({
+    id: 'vm-r' + rm.room,
+    room: rm.room,
+    name: `VM Ruangan ${rm.room}`,
+    desc: rm.direction === 'rtl'
+      ? `7 kolom VM praktikum (urutan fisik kanan→kiri: S${rm.columns.join(', S')}).`
+      : `7 kolom VM praktikum (urutan kolom 1–7: S${rm.columns.join(', S')}).`,
+    host: 'Server ' + Array.from(new Set(rm.columns)).sort((a, b) => a - b).join(', '),
+    columns: rm.columns,
+    direction: rm.direction
+  }));
+
+  const UNITS = {
+    'router-core': {
+      name: 'Router Core', type: 'Core Network', icon: 'router', view: 'Tampilan Belakang',
+      slot: 'Rack belakang · grup core atas',
+      desc: 'Router inti yang menghubungkan jaringan Lab Lepkom ke backbone dan mengatur lalu lintas data utama antar ruangan laboratorium.',
+      role: 'Routing inti lab',
+      procedure: 'Menyala otomatis saat stopkontak rack belakang diaktifkan.',
+      note: 'Tidak perlu dinyalakan manual — cukup aktifkan stopkontak pada langkah 1.'
+    },
+    'switch-core-1': {
+      name: 'Switch Core 1', type: 'Core Network', icon: 'switch', view: 'Tampilan Belakang',
+      slot: 'Rack belakang · grup core tengah',
+      desc: 'Switch core utama untuk mendistribusikan koneksi jaringan kecepatan tinggi ke server dan ruang praktikum Lab Lepkom.',
+      role: 'Distribusi koneksi utama',
+      procedure: 'Menyala otomatis saat stopkontak rack belakang aktif.',
+      note: 'Perangkat core aktif selama stopkontak menyala.'
+    },
+    'switch-core-2': {
+      name: 'Switch Core 2', type: 'Core Network', icon: 'switch', view: 'Tampilan Belakang',
+      slot: 'Rack belakang · grup core bawah',
+      desc: 'Switch core kedua yang melengkapi distribusi jaringan rack, ruangan asisten, dan ruang praktikum 121–125.',
+      role: 'Distribusi & koneksi tambahan',
+      procedure: 'Menyala otomatis saat stopkontak rack belakang aktif.',
+      note: 'Bersama Switch Core 1, keduanya nonaktif saat stopkontak dimatikan.'
+    },
+    'stopkontak': {
+      name: 'Stopkontak', type: 'Power Control', icon: 'outlet', view: 'Tampilan Belakang',
+      slot: 'Rack belakang · bawah',
+      desc: 'Sumber daya listrik utama untuk perangkat core dan sistem rack belakang. Saklar rocker berwarna merah menandai stopkontak.',
+      role: 'Saklar daya rack belakang',
+      procedure: 'Langkah 1 cara menyalakan; langkah 3 cara mematikan setelah UPS OFF.',
+      note: 'Aktifkan lebih dulu saat menyalakan. Saat mematikan, pastikan semua VM, server, dan UPS sudah mati.'
+    },
+    'server-7': {
+      name: 'Server 7', type: 'Server Produksi · 5 Kolom VM', icon: 'server', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · unit ke-1 dari atas', srvNum: 7,
+      desc: 'Unit server produksi yang menjalankan 5 kolom VM praktikum lintas ruangan. Dinyalakan terakhir dalam urutan penyalaan server.',
+      role: 'Host VM R.121, R.122, R.124, R.125',
+      procedure: 'Nyalakan setelah Server 6. Matikan via PC Control sebelum UPS OFF.',
+      note: 'Letak VM: R.121 (K2), R.122 (K4), R.124 (K1, K6 — kanan ke kiri), R.125 (K3).'
+    },
+    'server-6': {
+      name: 'Server 6', type: 'Server Produksi · 6 Kolom VM', icon: 'server', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · unit ke-2 dari atas', srvNum: 6,
+      desc: 'Unit server produksi yang menjalankan 6 kolom VM praktikum lintas ruangan. Dinyalakan setelah Server 5.',
+      role: 'Host VM R.121, R.122, R.124, R.125',
+      procedure: 'Nyalakan setelah Server 5, lalu lanjut ke Server 7.',
+      note: 'Letak VM: R.121 (K4, K7), R.122 (K1, K6), R.124 (K3 — kanan ke kiri), R.125 (K5).'
+    },
+    'server-5': {
+      name: 'Server 5', type: 'Server Produksi · 6 Kolom VM', icon: 'server', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · unit ke-3 dari atas', srvNum: 5,
+      desc: 'Unit server produksi yang menjalankan 6 kolom VM praktikum lintas ruangan. Dinyalakan setelah Server 3 (dan Server 2 otomatis).',
+      role: 'Host VM R.121, R.122, R.124, R.125',
+      procedure: 'Nyalakan setelah Server 3 (Server 4 dilewati), lalu lanjut ke Server 6.',
+      note: 'Letak VM: R.121 (K3, K6), R.122 (K5), R.124 (K2, K7 — kanan ke kiri), R.125 (K4).'
+    },
+    'server-4': {
+      name: 'Server 4', type: 'Tidak Dipakai', icon: 'server', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · unit ke-4 dari atas', tone: 'unused', srvNum: 4,
+      desc: 'Slot server cadangan yang saat ini tidak dioperasikan dan tidak menampung VM ruangan.',
+      role: 'Cadangan / nonaktif (0 VM)',
+      procedure: 'Tidak termasuk urutan menyalakan maupun mematikan.',
+      note: 'Jangan menyalakan Server 4. Lewati langsung dari Server 3 ke Server 5, 6, 7.'
+    },
+    'server-2': {
+      name: 'Server 2', type: 'Server Produksi · Otomatis · 5 Kolom VM', icon: 'server', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · unit ke-5 dari atas', srvNum: 2,
+      desc: 'Server produksi yang menyala otomatis mengikuti penyalaan Server 3 serta melayani 5 kolom VM praktikum.',
+      role: 'Host VM R.121, R.122, R.124, R.125',
+      procedure: 'Menyala otomatis saat Server 3 dinyalakan; tidak perlu ditekan manual.',
+      note: 'Letak VM: R.121 (K1), R.122 (K3), R.124 (K5 — kanan ke kiri), R.125 (K2, K7).'
+    },
+    'server-1': {
+      name: 'Server 1', type: 'Server Produksi · 6 Kolom VM', icon: 'server', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · unit ke-6 dari atas', srvNum: 1,
+      desc: 'Server produksi pertama yang dinyalakan setelah UPS ON dan melayani 6 kolom VM praktikum lintas ruangan.',
+      role: 'Host VM R.121, R.122, R.124, R.125',
+      procedure: 'Nyalakan pertama setelah UPS ON, lalu lanjut ke Server 3.',
+      note: 'Letak VM: R.121 (K5), R.122 (K2, K7), R.124 (K4 — kanan ke kiri), R.125 (K1, K6).'
+    },
+    'server-3': {
+      name: 'Server 3', type: 'Server Produksi · Sistem/Kontrol', icon: 'server', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · unit ke-7 dari atas', srvNum: 3,
+      desc: 'Server produksi layanan infrastruktur/sistem yang dinyalakan setelah Server 1 dan memicu penyalaan otomatis Server 2.',
+      role: 'Layanan sistem & pemicu auto Server 2',
+      procedure: 'Nyalakan setelah Server 1; Server 2 akan ikut menyala otomatis.',
+      note: 'Tidak memetakan kolom meja praktikum R.121–125 secara langsung, namun wajib menyala dalam urutan operasional.'
+    },
+    'master-view': {
+      name: 'Master View Server', type: 'Monitoring', icon: 'eye', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · di atas PC Control Server',
+      desc: 'Panel pemantau indikator status seluruh server. Semua indikator wajib dipastikan menyala sebelum asisten menyalakan VM dari Ruangan Asisten.',
+      role: 'Pemantau indikator seluruh server',
+      procedure: 'Diperiksa pada langkah 4 menyalakan; saat mematikan, pastikan seluruh indikator lampu sudah mati.',
+      note: 'Jangan menyalakan VM di PC Control Ruangan Asisten sebelum Master View menyala semua.'
+    },
+    'pc-control': {
+      name: 'PC Control Server', type: 'Emergency Shutdown Console', icon: 'monitor', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · bawah rack (di atas UPS)', toneWarn: true,
+      desc: 'PC Control yang berada di bagian bawah rack server (terhubung ke UPS). Bertugas mematikan VM dan server apabila terjadi mati lampu dan PC Control di Ruangan Asisten tidak menyala.',
+      role: 'Mematikan VM & server (darurat mati lampu)',
+      procedure: 'Menyalakan VM dilakukan dari PC Control di Ruangan Asisten. PC Control bawah rack ini digunakan mematikan VM & server saat listrik padam / R. Asisten mati.',
+      note: 'PENTING: PC Control untuk menyalakan VM berada di Ruangan Asisten — bukan unit bawah rack ini.'
+    },
+    'ups': {
+      name: 'UPS', type: 'Power Backup', icon: 'ups', view: 'Tampilan Depan',
+      slot: 'Tampilan depan · paling bawah',
+      desc: 'Uninterruptible Power Supply yang menopang daya cadangan server dan PC Control Server bawah rack ketika terjadi mati lampu agar shutdown tetap aman.',
+      role: 'Catu daya cadangan (I = ON, 0 = OFF)',
+      procedure: 'Tekan tombol I untuk ON pada langkah 2 menyalakan; tekan 0 untuk OFF pada langkah 2 mematikan.',
+      note: 'UPS hanya boleh dimatikan (0 = OFF) setelah seluruh VM dan server benar-benar mati (lampu oranye).'
+    }
+  };
+
+  const STEP_TITLES = {
+    on: { 1: 'NYALAKAN STOPKONTAK', 2: 'NYALAKAN UPS', 3: 'NYALAKAN SERVER', 4: 'PASTIKAN MASTER VIEW' },
+    off: { 1: 'MATIKAN VM & SERVER', 2: 'MATIKAN UPS', 3: 'MATIKAN STOPKONTAK' }
+  };
+
+  let selectedUnit = 'pc-control';
+  let activeServerFilter = 'all';
+  let r124PhysicalOrder = true; /* Default sesuai posisi fisik denah (kanan ke kiri: K7 di kiri .. K1 di kanan) */
+  let outageSimulated = false;
+  let vmImages = loadVmImages();
+  let toastTimer = null;
+  let state = makeState('on');
+
+  /* ---------- State helpers ---------- */
+  function makeState(mode) {
+    const energized = mode === 'off';
+    const servers = {};
+    ALL_SERVER_IDS.forEach(id => { servers[id] = energized && id !== 'server-4'; });
+    const vms = {};
+    VM_DEFS.forEach(vm => { vms[vm.id] = energized; });
+    return {
+      mode: mode,
+      stopkontak: energized,
+      ups: energized,
+      servers: servers,
+      masterVerified: energized,
+      vms: vms
+    };
+  }
+
+  function loadVmImages() {
+    try {
+      const raw = localStorage.getItem(VM_STORAGE_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveVmImages() {
+    try {
+      localStorage.setItem(VM_STORAGE_KEY, JSON.stringify(vmImages));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function activeServerCount() { return ACTIVE_SERVERS.filter(id => state.servers[id]).length; }
+  function allServersOn() { return activeServerCount() === ACTIVE_SERVERS.length; }
+  function allServersOff() { return activeServerCount() === 0; }
+  function anyServerOn() { return activeServerCount() > 0; }
+  function vmOnCount() { return VM_DEFS.filter(vm => state.vms[vm.id]).length; }
+  function allVmsOn() { return vmOnCount() === VM_DEFS.length; }
+  function allVmsOff() { return vmOnCount() === 0; }
+  function anyVmsOn() { return vmOnCount() > 0; }
+  /* PC Control bawah rack ditopang UPS (tetap menyala selama UPS ON meskipun simulasi mati lampu) */
+  function pcBottomOn() { return state.ups && (state.stopkontak || outageSimulated); }
+  /* PC Control Ruangan Asisten menyala jika listrik gedung normal (tidak mati lampu) */
+  function pcAsistenOn() { return !outageSimulated; }
+  function nextServerId() { return START_ORDER.find(id => !state.servers[id]) || null; }
+  function vmById(id) { return VM_DEFS.find(vm => vm.id === id) || null; }
+
+  function totalSteps() { return state.mode === 'on' ? 4 : 3; }
+
+  function stepDone(n) {
+    if (state.mode === 'on') {
+      if (n === 1) return state.stopkontak;
+      if (n === 2) return state.ups;
+      if (n === 3) return allServersOn();
+      if (n === 4) return state.masterVerified && allVmsOn();
+      return false;
+    }
+    if (n === 1) return allVmsOff() && allServersOff();
+    if (n === 2) return !state.ups;
+    if (n === 3) return !state.stopkontak;
+    return false;
+  }
+
+  function currentStep() {
+    const total = totalSteps();
+    for (let i = 1; i <= total; i++) {
+      if (!stepDone(i)) return i;
+    }
+    return total + 1;
+  }
+
+  function statusInfo(id) {
+    if (id === 'server-4') return { label: 'Tidak dipakai', tone: 'unused' };
+    if (id === 'master-view') {
+      const c = activeServerCount();
+      if (c === ACTIVE_SERVERS.length) return { label: 'Semua indikator menyala', tone: 'on' };
+      if (c === 0) return { label: 'Semua indikator mati', tone: 'off' };
+      return { label: `${c}/${ACTIVE_SERVERS.length} indikator menyala`, tone: 'warn' };
+    }
+    if (id === 'pc-control') {
+      if (pcBottomOn() && outageSimulated) return { label: 'Aktif (Backup UPS · Darurat)', tone: 'warn' };
+      return pcBottomOn() ? { label: 'Siaga (Bawah Rack · UPS)', tone: 'on' } : { label: 'Mati', tone: 'off' };
+    }
+    if (id === 'ups') return state.ups ? { label: 'ON (I) — aktif', tone: 'on' } : { label: 'OFF (0) — nonaktif', tone: 'off' };
+    if (id === 'stopkontak') return state.stopkontak ? { label: 'ON — daya aktif', tone: 'on' } : { label: 'OFF — daya terputus', tone: 'off' };
+    if (id === 'server-2' && !state.servers[id]) {
+      const waiting = state.mode === 'on' && state.ups;
+      return { label: waiting ? 'Mati — menunggu auto S3' : 'Mati (lampu oranye)', tone: 'off' };
+    }
+    if (id.indexOf('server-') === 0) {
+      return state.servers[id] ? { label: 'Menyala', tone: 'on' } : { label: 'Mati (lampu oranye)', tone: 'off' };
+    }
+    if (CORE_IDS.indexOf(id) !== -1) {
+      return state.stopkontak ? { label: 'Menyala', tone: 'on' } : { label: 'Mati', tone: 'off' };
+    }
+    return { label: 'Mati', tone: 'off' };
+  }
+
+  function ledInfo(id) {
+    if (id === 'server-4') return 'unused';
+    if (id === 'master-view') {
+      const c = activeServerCount();
+      if (c === ACTIVE_SERVERS.length) return 'on';
+      if (c === 0) return 'off';
+      return 'warn';
+    }
+    if (id === 'pc-control') return pcBottomOn() ? 'on' : 'off';
+    if (id === 'ups') return state.ups ? 'on' : 'off';
+    if (id === 'stopkontak') return state.stopkontak ? 'on' : 'off';
+    if (id === 'server-2') return state.servers['server-2'] ? 'on' : 'off';
+    if (id.indexOf('server-') === 0) return state.servers[id] ? 'on' : 'off';
+    if (CORE_IDS.indexOf(id) !== -1) return state.stopkontak ? 'on' : 'off';
+    return 'off';
+  }
+
+  function simNextTargets() {
+    const cur = currentStep();
+    if (state.mode === 'on') {
+      if (cur === 1) return ['stopkontak'];
+      if (cur === 2) return ['ups'];
+      if (cur === 3) {
+        const next = nextServerId();
+        return next ? [next] : [];
+      }
+      if (cur === 4) {
+        if (!state.masterVerified) return ['master-view'];
+        return [];
+      }
+      return [];
+    }
+    if (cur === 1) return (anyVmsOn() || anyServerOn()) ? ['pc-control'] : [];
+    if (cur === 2) return ['ups'];
+    if (cur === 3) return ['stopkontak'];
+    return [];
+  }
+
+  /* ---------- Rack rendering ---------- */
+  function rackUnitHTML(id, ctx) {
+    const u = UNITS[id];
+    if (!u) return '';
+    const led = ledInfo(id);
+    const classes = ['rack-unit'];
+
+    if (id === 'stopkontak') classes.push('stopkontak-unit', state.stopkontak ? 'is-on' : 'is-off');
+    if (id === 'ups') classes.push('ups-unit', state.ups ? 'is-on' : 'is-off');
+    if (id === 'pc-control') classes.push('pc-control-unit');
+    if (id === 'master-view') classes.push('master-unit');
+    if (id === 'server-4') classes.push('is-unused');
+    if (ctx === 'mapping' && id === selectedUnit) classes.push('is-selected');
+    if (ctx === 'sim' && simNextTargets().indexOf(id) !== -1) classes.push('is-next');
+
+    let inner = '';
+    if (id === 'stopkontak') {
+      inner = `<span class="unit-name">Stopkontak</span><span class="outlet" aria-hidden="true"><span class="socket"></span><span class="rocker">${state.stopkontak ? 'I' : 'O'}</span></span>`;
+    } else if (id === 'ups') {
+      inner = `<span class="unit-name">UPS</span><span class="ups-rocker ${state.ups ? 'on' : 'off'}" aria-hidden="true">${state.ups ? 'I' : '0'}</span>`;
+    } else {
+      if (id === 'server-4') inner = `<span class="unit-name">Server 4</span><span class="unit-sub">(Tidak Dipakai)</span>`;
+      else if (id === 'server-2') inner = `<span class="unit-name">Server 2</span><span class="unit-sub">(Nyala Otomatis)</span>`;
+      else inner = `<span class="unit-name">${u.name}</span>`;
+      inner += `<span class="led ${led}" aria-hidden="true"></span>`;
+    }
+
+    const st = statusInfo(id);
+    const aria = `${u.name}, ${st.label}. ${ctx === 'sim' ? 'Klik untuk mengoperasikan unit.' : 'Klik untuk melihat detail unit.'}`;
+    const pressed = (id === 'stopkontak' || id === 'ups') ? ` aria-pressed="${id === 'stopkontak' ? state.stopkontak : state.ups}"` : '';
+    return `<button type="button" class="${classes.join(' ')}" data-unit="${id}" data-ctx="${ctx}" aria-label="${aria}"${pressed}>${inner}</button>`;
+  }
+
+  function rackClusterHTML(ctx) {
+    const hint = ctx === 'mapping' ? 'Klik unit untuk melihat detail' : 'Klik unit untuk mengoperasikan';
+    return `
+      <div class="rack-wrap">
+        <h4 class="rack-title">Tampilan Belakang</h4>
+        <div class="rack-cabinet rack-back">
+          <div class="rack-inner">
+            <div class="rack-space top"></div>
+            <div class="core-group">
+              ${rackUnitHTML('router-core', ctx)}
+              ${rackUnitHTML('switch-core-1', ctx)}
+              ${rackUnitHTML('switch-core-2', ctx)}
+            </div>
+            <div class="rack-space mid"></div>
+            ${rackUnitHTML('stopkontak', ctx)}
+          </div>
+          <span class="rack-feet" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="rack-wrap">
+        <h4 class="rack-title">Tampilan Depan</h4>
+        <div class="rack-cabinet rack-front">
+          <div class="rack-inner">
+            <div class="rack-stack">
+              ${['server-7', 'server-6', 'server-5', 'server-4', 'server-2', 'server-1', 'server-3', 'master-view'].map(id => rackUnitHTML(id, ctx)).join('')}
+            </div>
+            <div class="rack-space"></div>
+            <div class="rack-bottom-group">
+              ${rackUnitHTML('pc-control', ctx)}
+              <div class="rack-link" aria-hidden="true"><span></span><span></span></div>
+              ${rackUnitHTML('ups', ctx)}
+            </div>
+          </div>
+          <span class="rack-feet" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="rack-legend" aria-label="Legenda indikator">
+        <span class="legend-item"><i class="legend-dot on"></i>Menyala</span>
+        <span class="legend-item"><i class="legend-dot off"></i>Mati</span>
+        <span class="legend-item"><i class="legend-dot unused"></i>Tidak dipakai</span>
+        <span class="legend-hint">${icon('eye')} ${hint}</span>
+      </div>`;
+  }
+
+  function renderRacks(ctx, el) {
+    if (!el) return;
+    el.innerHTML = rackClusterHTML(ctx);
+  }
+
+  /* ---------- Inspector ---------- */
+  function renderInspector() {
+    const el = $('#inspector');
+    if (!el) return;
+    const u = UNITS[selectedUnit];
+    if (!u) return;
+    const st = statusInfo(selectedUnit);
+    let noteClass = '';
+    if (selectedUnit === 'server-4') noteClass = ' note-unused';
+    else if (u.toneWarn) noteClass = ' note-warn';
+
+    let vmFactHTML = '';
+    let denahBtnHTML = '';
+    if (typeof u.srvNum === 'number') {
+      const locs = getServerLocations(u.srvNum);
+      if (locs.length) {
+        const tags = locs.map(l => `<span class="inspector-vm-tag">R.${l.room}: K${l.cols.join(', K')}</span>`).join('');
+        vmFactHTML = `<div class="fact"><dt>Letak VM</dt><dd><div class="inspector-vm-tags">${tags}</div></dd></div>`;
+        denahBtnHTML = `<button type="button" class="btn btn-outline btn-sm btn-block" data-inspector-denah="server-${u.srvNum}">${icon('grid')} Sorot VM ${u.name} di Denah</button>`;
+      } else {
+        vmFactHTML = `<div class="fact"><dt>Letak VM</dt><dd>${formatServerSummary(u.srvNum)}</dd></div>`;
+      }
+    }
+
+    el.innerHTML = `
+      <div class="inspector-top">
+        <span class="inspector-eyebrow">Detail Unit Rack</span>
+        <span class="status-pill tone-${st.tone}"><i></i>${st.label}</span>
+      </div>
+      <div class="inspector-main">
+        <div class="inspector-icon">${icon(u.icon)}</div>
+        <div>
+          <h3>${u.name}</h3>
+          <p class="inspector-type">${u.type} · ${u.view}</p>
+        </div>
+      </div>
+      <p class="inspector-desc">${u.desc}</p>
+      <dl class="facts">
+        <div class="fact"><dt>Posisi</dt><dd>${u.slot}</dd></div>
+        <div class="fact"><dt>Fungsi</dt><dd>${u.role}</dd></div>
+        ${vmFactHTML}
+        <div class="fact"><dt>Prosedur</dt><dd>${u.procedure}</dd></div>
+      </dl>
+      <div class="inspector-note${noteClass}">
+        ${icon(u.toneWarn ? 'alert' : 'info')}
+        <span>${u.note}</span>
+      </div>
+      <div class="inspector-actions">
+        ${denahBtnHTML}
+        <button type="button" class="btn btn-navy btn-sm btn-block" data-inspector-sim>
+          ${icon('play')} Lihat unit ini di simulator
+        </button>
+      </div>`;
+  }
+
+  function selectMappingUnit(id) {
+    if (!UNITS[id]) return;
+    selectedUnit = id;
+    renderRacks('mapping', $('#mappingRacks'));
+    renderInspector();
+  }
+
+  function pulseSimUnit(unit) {
+    const el = $('#simRacks [data-unit="' + unit + '"]');
+    if (!el) return;
+    el.classList.add('is-pulse');
+    setTimeout(() => el.classList.remove('is-pulse'), 2600);
+  }
+
+  /* ---------- Denah Mapping VM & Distribusi Server ---------- */
+  function renderDenahSection() {
+    const filterBar = $('#srvFilterBar');
+    if (filterBar) {
+      const filters = [
+        { id: 'all', label: 'Semua Server', count: 28 },
+        { id: 'server-1', label: 'Server 1', count: 6 },
+        { id: 'server-2', label: 'Server 2', count: 5 },
+        { id: 'server-5', label: 'Server 5', count: 6 },
+        { id: 'server-6', label: 'Server 6', count: 6 },
+        { id: 'server-7', label: 'Server 7', count: 5 }
+      ];
+      filterBar.innerHTML = `<span class="denah-filter-label">Filter Host:</span>` + filters.map(f => {
+        const active = activeServerFilter === f.id;
+        return `<button type="button" class="srv-filter-btn ${active ? 'is-active' : ''}" data-srv-filter="${f.id}" aria-pressed="${active}">
+          ${f.id !== 'all' ? '<span class="srv-dot" aria-hidden="true"></span>' : ''}
+          <span>${f.label}</span>
+          <span class="srv-filter-count">${f.count}</span>
+        </button>`;
+      }).join('');
+    }
+
+    const r124Label = $('#r124OrderLabel');
+    if (r124Label) {
+      r124Label.textContent = r124PhysicalOrder
+        ? 'R.124: Posisi Fisik Denah (K7 ← K1)'
+        : 'R.124: Urut Nomor Kolom (K1 → K7)';
+    }
+
+    const roomsGrid = $('#roomsGrid');
+    if (roomsGrid) {
+      roomsGrid.innerHTML = ROOM_MAPPINGS.map(rm => {
+        const isRtlRoom = rm.direction === 'rtl';
+        const showRtl = isRtlRoom && r124PhysicalOrder;
+        /* Buat daftar indeks kolom 0..6 */
+        const indices = [0, 1, 2, 3, 4, 5, 6];
+        if (showRtl) indices.reverse(); /* K7 di kiri .. K1 di kanan sesuai fisik denah kanan-ke-kiri */
+
+        const colsHTML = indices.map(idx => {
+          const colNum = idx + 1;
+          const srvNum = rm.columns[idx];
+          const srvId = 'server-' + srvNum;
+          const isOn = !!state.servers[srvId];
+          const matchesFilter = activeServerFilter === 'all' || activeServerFilter === srvId;
+          const isHighlight = activeServerFilter === srvId;
+          const cls = [
+            'col-cell',
+            'srv-' + srvNum,
+            !matchesFilter ? 'is-dim' : '',
+            isHighlight ? 'is-highlight' : ''
+          ].filter(Boolean).join(' ');
+
+          return `<button type="button" class="${cls}" data-denah-cell="${srvId}" data-room="${rm.room}" data-col="${colNum}" title="Ruangan ${rm.room} · Kolom ${colNum} → Server ${srvNum} (${isOn ? 'Server Menyala' : 'Server Mati'})">
+            <span class="col-klabel">Kolom ${colNum}</span>
+            <span class="col-sbadge">Server ${srvNum}</span>
+            <span class="col-power ${isOn ? 'is-on' : ''}"><i></i><span>${isOn ? 'ON' : 'OFF'}</span></span>
+          </button>`;
+        }).join('');
+
+        const axisLeft = isRtlRoom
+          ? (showRtl ? 'Sisi Kiri Denah · Kolom 7' : 'Urut Nomor · Kolom 1')
+          : rm.axisLeft;
+        const axisRight = isRtlRoom
+          ? (showRtl ? 'Kolom 1 · Sisi Kanan Denah' : 'Kolom 7 · Urut Nomor')
+          : rm.axisRight;
+        const axisMid = isRtlRoom
+          ? (showRtl ? '← Urutan Kolom 1–7 dari Kanan ke Kiri' : 'Ditampilkan urut K1 → K7 (fisik asli: kanan ke kiri)')
+          : 'Urutan Kolom 1 → 7';
+
+        return `<article class="room-card ${isRtlRoom ? 'room-rtl' : ''}">
+          <div class="room-head">
+            <div class="room-title-wrap">
+              <span class="room-badge">${rm.room}</span>
+              <div>
+                <h3>${rm.title}</h3>
+                <p class="room-sub">7 Kolom VM Praktikum</p>
+              </div>
+            </div>
+            <span class="room-dir-pill ${isRtlRoom ? 'is-rtl' : ''}">
+              ${icon(isRtlRoom ? 'arrow-left' : 'arrow-right')}
+              ${rm.dirLabel}
+            </span>
+          </div>
+          <div class="room-axis">
+            <span>${axisLeft}</span>
+            <span>${axisMid}</span>
+            <span>${axisRight}</span>
+          </div>
+          <div class="cols-strip">
+            ${colsHTML}
+          </div>
+          <p class="room-seq-summary">
+            <strong>Kolom 1–7:</strong> Server ${rm.columns.join(', ')}${isRtlRoom ? ' <em>(urutan fisik pada denah dari kanan ke kiri)</em>' : ''}.
+          </p>
+        </article>`;
+      }).join('');
+    }
+
+    const distGrid = $('#srvDistGrid');
+    if (distGrid) {
+      const serverOrder = [1, 2, 5, 6, 7, 3, 4];
+      distGrid.innerHTML = serverOrder.map(num => {
+        const srvId = 'server-' + num;
+        const locs = getServerLocations(num);
+        const totalCols = locs.reduce((acc, l) => acc + l.cols.length, 0);
+        const isUnused = num === 4;
+        const isSystem = num === 3;
+        const st = statusInfo(srvId);
+        const isSelected = activeServerFilter === srvId;
+
+        let bodyHTML = '';
+        if (locs.length) {
+          bodyHTML = `<ul class="srv-loc-list">` + locs.map(l => `
+            <li>
+              <span class="srv-loc-room">Ruangan ${l.room}${l.rtl ? ' <small>(Kanan→Kiri)</small>' : ''}</span>
+              <span class="srv-loc-cols">Kolom ${l.cols.join(', ')}</span>
+            </li>`).join('') + `</ul>`;
+        } else if (isSystem) {
+          bodyHTML = `<ul class="srv-loc-list">
+            <li><span class="srv-loc-room">Fungsi Sistem</span><span class="srv-loc-cols">Non-Kolom Meja</span></li>
+          </ul>
+          <p style="margin:0;font-size:12px;color:#5c7186;line-height:1.5">Server layanan infrastruktur &amp; pemicu nyala otomatis Server 2. Tidak memetakan kolom meja R.121–125.</p>`;
+        } else {
+          bodyHTML = `<ul class="srv-loc-list">
+            <li><span class="srv-loc-room">Status Slot</span><span class="srv-loc-cols">Cadangan</span></li>
+          </ul>
+          <p style="margin:0;font-size:12px;color:#6c7d8e;line-height:1.5">Unit tidak dipakai dalam operasional dan dilewati saat menyalakan server.</p>`;
+        }
+
+        const tagType = isUnused ? 'div' : 'button';
+        const btnAttrs = isUnused
+          ? ''
+          : `type="button" data-dist-srv="${srvId}" aria-label="Pilih Server ${num} untuk menyorot letak VM"`;
+
+        return `<${tagType} class="srv-dist-card ${isUnused ? 'is-unused-card' : ''} ${isSelected ? 'is-active' : ''}" ${btnAttrs}>
+          <div class="srv-dist-top">
+            <span class="srv-dist-name">
+              <span class="srv-swatch s${num}" aria-hidden="true"></span>
+              Server ${num}${num === 2 ? ' (Auto)' : ''}
+            </span>
+            <span class="srv-count-pill">${locs.length ? totalCols + ' kolom VM' : (isSystem ? 'Sistem' : '0 VM')}</span>
+          </div>
+          ${bodyHTML}
+          <div class="srv-dist-foot">
+            <span class="status-pill tone-${st.tone}"><i></i>${st.label}</span>
+            ${!isUnused ? `<span>${locs.length ? 'Sorot denah →' : 'Detail rack →'}</span>` : ''}
+          </div>
+        </${tagType}>`;
+      }).join('');
+    }
+  }
+
+  /* ---------- Procedure rendering ---------- */
+  function subchecksHTML(items) {
+    return '<ul class="subchecks">' + items.map(function (it) {
+      return `<li class="${it.ok ? 'ok' : ''}"><span class="subcheck-box">${it.ok ? icon('check') : ''}</span><span>${it.label}</span></li>`;
+    }).join('') + '</ul>';
+  }
+
+  function seqRowHTML() {
+    const seq = [
+      { id: 'server-1', label: 'S1' },
+      { id: 'server-3', label: 'S3' },
+      { id: 'server-2', label: 'S2', auto: true },
+      { id: 'server-5', label: 'S5' },
+      { id: 'server-6', label: 'S6' },
+      { id: 'server-7', label: 'S7' }
+    ];
+    const next = nextServerId();
+    return '<div class="seq-row" aria-label="Urutan menyalakan server">' + seq.map(function (item, idx) {
+      const on = !!state.servers[item.id];
+      const isNext = item.id === next;
+      const cls = ['seq-chip'];
+      if (on) cls.push('is-done');
+      else if (isNext) cls.push('is-next');
+      if (item.auto) cls.push('is-auto');
+      const small = item.auto ? ' <small>auto</small>' : '';
+      const arrow = idx > 0 ? '<span class="seq-arrow" aria-hidden="true">→</span>' : '';
+      return arrow + `<span class="${cls.join(' ')}">${item.label}${small}</span>`;
+    }).join('') + '</div>';
+  }
+
+  function stepContent(n) {
+    const next = nextServerId();
+    if (state.mode === 'on') {
+      if (n === 1) {
+        return {
+          title: STEP_TITLES.on[1],
+          desc: 'Nyalakan stopkontak yang berada di belakang server (warna merah). Router Core, Switch Core 1, dan Switch Core 2 ikut aktif saat stopkontak menyala.',
+          doneNote: 'Stopkontak menyala — perangkat core aktif',
+          actions: `<button type="button" class="btn btn-mode" data-action="stopkontak-on">${icon('power')} Nyalakan Stopkontak</button>`,
+          target: 'Tampilan Belakang → Stopkontak'
+        };
+      }
+      if (n === 2) {
+        return {
+          title: STEP_TITLES.on[2],
+          desc: 'Klik tombol I untuk ON (0 = OFF). UPS akan menyuplai daya cadangan untuk server serta mengaktifkan PC Control Server di bawah rack.',
+          doneNote: 'UPS ON (I) — cadangan daya & PC Control bawah siaga',
+          actions: `<button type="button" class="btn btn-mode" data-action="ups-on">${icon('power')} Tekan I — ON</button>`,
+          target: 'Tampilan Depan → UPS'
+        };
+      }
+      if (n === 3) {
+        return {
+          title: STEP_TITLES.on[3],
+          desc: 'Mulai dari Server 1, lalu Server 3 (Server 2 nyala otomatis, Server 4 tidak dipakai, langsung Server 5, 6, 7).',
+          extras: seqRowHTML(),
+          doneNote: 'Semua server aktif menyala (6/6)',
+          actions: next ? `<button type="button" class="btn btn-mode" data-action="next-server">${icon('power')} Nyalakan ${UNITS[next].name}</button>` : '',
+          target: 'Tampilan Depan → Server 1 → 3 → 5 → 6 → 7'
+        };
+      }
+      const verified = state.masterVerified;
+      const vmsOk = allVmsOn();
+      return {
+        title: STEP_TITLES.on[4],
+        desc: 'Pastikan master view sudah menyala semua, baru nyalakan VM di PC Control.',
+        callout: `<div class="step-callout callout-green"><strong>Lokasi PC Control:</strong> Menyalakan VM dilakukan melalui <strong>PC Control di Ruangan Asisten</strong> (bukan PC Control bawah rack).</div>`,
+        extras: subchecksHTML([
+          { label: 'Master View terverifikasi (semua menyala)', ok: verified },
+          { label: `Grup VM menyala (R.121–125): ${vmOnCount()}/${VM_DEFS.length}`, ok: vmsOk }
+        ]),
+        doneNote: 'Master View OK — semua VM Ruangan 121–125 menyala',
+        actions: !verified
+          ? `<button type="button" class="btn btn-mode" data-action="master-check">${icon('eye')} Periksa Master View</button>`
+          : `<button type="button" class="btn btn-mode" data-action="vms-on">${icon('monitor')} Nyalakan Semua VM (R. Asisten)</button>
+             <button type="button" class="btn btn-soft" data-action="goto-vm">${icon('arrow-down')} Buka Panel Monitor VM</button>`,
+        target: 'Master View Server → PC Control Ruangan Asisten'
+      };
+    }
+
+    /* mode mematikan */
+    if (n === 1) {
+      const vmsOff = allVmsOff();
+      const serversOff = allServersOff();
+      const viaLabel = outageSimulated ? 'PC Control Server (Bawah Rack)' : 'PC Control';
+      const doneActions = anyVmsOn()
+        ? `<button type="button" class="btn btn-mode" data-action="vms-off">${icon('monitor')} Matikan Semua VM via ${viaLabel}</button>`
+        : (anyServerOn()
+          ? `<button type="button" class="btn btn-mode" data-action="servers-off">${icon('power')} Matikan Semua Server via ${viaLabel}</button>`
+          : '');
+      return {
+        title: STEP_TITLES.off[1],
+        desc: 'Pastikan semua VM dan Server sudah dimatikan via PC Control (lampu berwarna orange menandakan server mati). Lihat Master View apakah semua lampu indikator sudah mati.',
+        callout: `<div class="step-callout"><strong>Darurat Mati Lampu:</strong> Jika mati lampu dan PC Control di Ruangan Asisten tidak menyala, matikan VM &amp; server melalui <strong>PC Control Server yang berada di bawah rack</strong> (ditopang UPS).</div>`,
+        extras: subchecksHTML([
+          { label: `VM dimatikan: ${VM_DEFS.length - vmOnCount()}/${VM_DEFS.length}`, ok: vmsOff },
+          { label: `Server dimatikan: ${ACTIVE_SERVERS.length - activeServerCount()}/${ACTIVE_SERVERS.length}`, ok: serversOff },
+          { label: 'Indikator Master View mati semua', ok: serversOff }
+        ]),
+        doneNote: 'Semua VM & server mati — lampu oranye, Master View mati',
+        actions: doneActions,
+        target: 'PC Control (Asisten / Darurat Bawah Rack) → VM & Server'
+      };
+    }
+    if (n === 2) {
+      return {
+        title: STEP_TITLES.off[2],
+        desc: 'Klik tombol 0 untuk OFF (i = ON). Pastikan seluruh VM dan server sudah mati sebelum mematikan UPS.',
+        doneNote: 'UPS OFF (0) — PC Control Server bawah nonaktif',
+        actions: `<button type="button" class="btn btn-mode" data-action="ups-off">${icon('power')} Tekan 0 — OFF</button>`,
+        target: 'Tampilan Depan → UPS'
+      };
+    }
+    return {
+      title: STEP_TITLES.off[3],
+      desc: 'Matikan stopkontak di belakang server, pastikan semua VM dan Server sudah mati. Perangkat core akan ikut nonaktif.',
+      doneNote: 'Stopkontak OFF — seluruh sistem dimatikan dengan aman',
+      actions: `<button type="button" class="btn btn-mode" data-action="stopkontak-off">${icon('power')} Matikan Stopkontak</button>`,
+      target: 'Tampilan Belakang → Stopkontak'
+    };
+  }
+
+  function stepInner(n, done, isCur, locked) {
+    const c = stepContent(n);
+    const mark = done
+      ? `<span class="step-mark">${icon('check')}</span>`
+      : (locked ? `<span class="step-mark is-locked-mark">${icon('lock')}</span>` : '');
+    let html = `<div class="step-head"><span class="step-num">${n}</span><h4 class="step-title">${c.title}</h4>${mark}</div>`;
+    html += `<p class="step-desc">${c.desc}</p>`;
+    if (!locked && c.callout) html += c.callout;
+    if (!locked && c.extras) html += c.extras;
+    if (done) {
+      html += `<div class="step-done-note">${icon('check')}<span>${c.doneNote || 'Langkah selesai'}</span></div>`;
+    } else if (locked) {
+      html += `<div class="step-lock-note">${icon('lock')}<span>Selesaikan langkah sebelumnya</span></div>`;
+    } else {
+      if (c.actions) html += `<div class="step-actions">${c.actions}</div>`;
+      if (c.target) html += `<div class="step-target">${icon('arrow-right')}<span>${c.target}</span></div>`;
+    }
+    return html;
+  }
+
+  function renderCompletion(complete) {
+    const banner = $('#completionBanner');
+    if (!banner) return;
+    if (!complete) {
+      banner.hidden = true;
+      banner.innerHTML = '';
+      return;
+    }
+    banner.hidden = false;
+    if (state.mode === 'on') {
+      banner.innerHTML = `
+        <div class="completion-left">
+          <span class="completion-icon">${icon('check')}</span>
+          <div class="completion-text">
+            <strong>Prosedur menyalakan selesai!</strong>
+            <span>Stopkontak, UPS, seluruh server aktif, Master View, dan semua VM Ruangan 121–125 sudah menyala melalui PC Control Ruangan Asisten.</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-mode btn-sm" data-banner-action="to-off">${icon('power')} Coba Mode Mematikan</button>`;
+    } else {
+      banner.innerHTML = `
+        <div class="completion-left">
+          <span class="completion-icon">${icon('check')}</span>
+          <div class="completion-text">
+            <strong>Prosedur mematikan selesai!</strong>
+            <span>Semua VM, server, UPS, dan stopkontak sudah dimatikan dengan aman sesuai prosedur.</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-mode btn-sm" data-banner-action="reset">${icon('reset')} Reset Simulasi</button>`;
+    }
+  }
+
+  function renderProcedure() {
+    const total = totalSteps();
+    const cur = currentStep();
+    const complete = cur > total;
+    let doneCount = 0;
+    for (let i = 1; i <= total; i++) {
+      if (stepDone(i)) doneCount++;
+    }
+
+    const panel = $('#procedurePanel');
+    const board = $('#procedureBoard');
+    if (panel) panel.dataset.mode = state.mode;
+    if (board) board.dataset.mode = state.mode;
+
+    const titleEl = $('#procedureTitle');
+    if (titleEl) titleEl.textContent = state.mode === 'on' ? 'CARA MENYALAKAN SERVER' : 'CARA MEMATIKAN SERVER';
+
+    const subEl = $('#procedureSub');
+    if (subEl) {
+      subEl.textContent = complete
+        ? (state.mode === 'on' ? 'Selesai — seluruh server & VM Ruangan 121–125 siap digunakan.' : 'Selesai — seluruh sistem sudah dimatikan.')
+        : `Langkah aktif ${cur} dari ${total} — ${STEP_TITLES[state.mode][cur]}`;
+    }
+
+    const progLabel = $('#progressLabel');
+    if (progLabel) progLabel.textContent = complete ? `Selesai ${doneCount}/${total} langkah` : `Progres ${doneCount}/${total} langkah`;
+
+    const progBar = $('#progressBar');
+    if (progBar) progBar.style.width = `${Math.round((doneCount / total) * 100)}%`;
+
+    $$('.seg-btn').forEach(function (btn) {
+      const active = btn.dataset.modeBtn === state.mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    if (board) {
+      for (let n = 1; n <= 4; n++) {
+        const card = board.querySelector('.step-' + n);
+        if (!card) continue;
+        if (n === 4 && state.mode === 'off') {
+          card.hidden = true;
+          card.innerHTML = '';
+          card.className = 'step-card step-4';
+          continue;
+        }
+        card.hidden = false;
+        const done = stepDone(n);
+        const isCur = n === cur;
+        const locked = !done && !isCur;
+        card.className = 'step-card step-' + n + ' ' + (done ? 'is-done' : (isCur ? 'is-current' : 'is-locked'));
+        card.innerHTML = stepInner(n, done, isCur, locked);
+      }
+    }
+
+    renderCompletion(complete);
+  }
+
+  /* ---------- VM Monitor rendering ---------- */
+  function vmHintText() {
+    const total = VM_DEFS.length;
+    const on = vmOnCount();
+    if (state.mode === 'on') {
+      if (outageSimulated) {
+        return 'Simulasi Mati Lampu aktif: PC Control Ruangan Asisten padam — VM tidak dapat dinyalakan saat mati lampu. Matikan simulasi mati lampu untuk menyalakan VM dari R. Asisten.';
+      }
+      if (on === total) return 'Semua grup VM Ruangan 121, 122, 124, dan 125 berjalan — prosedur menyalakan selesai.';
+      if (!state.stopkontak) return 'Langkah 1: Aktifkan stopkontak di belakang rack terlebih dahulu.';
+      if (!state.ups) return 'Langkah 2: Nyalakan UPS (I = ON) terlebih dahulu.';
+      if (!allServersOn()) return 'Langkah 3: Selesaikan urutan penyalaan Server 1 → 3 → 2 (auto) → 5 → 6 → 7.';
+      if (!state.masterVerified) return 'Langkah 4: Verifikasi Master View Server terlebih dahulu sebelum menyalakan VM dari Ruangan Asisten.';
+      return 'Master View terverifikasi — nyalakan VM melalui PC Control di Ruangan Asisten.';
+    }
+    if (allVmsOff() && allServersOff()) return 'Semua VM & server sudah mati — lanjutkan mematikan UPS (0 = OFF).';
+    if (outageSimulated) {
+      if (pcBottomOn()) {
+        return 'DARURAT MATI LAMPU: PC Control Ruangan Asisten padam. Gunakan PC Control Server (bawah rack, ditopang UPS) untuk mematikan VM dan server!';
+      }
+      return 'UPS sudah mati — PC Control Server bawah rack nonaktif.';
+    }
+    if (allVmsOff()) return 'Semua VM sudah mati — lanjutkan mematikan seluruh server via PC Control.';
+    if (pcBottomOn() || pcAsistenOn()) return 'Matikan VM melalui tombol Matikan pada tiap kartu ruangan atau tombol pada Langkah 1.';
+    return 'PC Control nonaktif.';
+  }
+
+  function vmCardHTML(vm) {
+    const running = !!state.vms[vm.id];
+    const img = vmImages[vm.id];
+    const canTurnOn = state.mode === 'on' && !running && state.stopkontak && state.ups && state.masterVerified && pcAsistenOn();
+    const canTurnOff = state.mode === 'off' && running && (pcAsistenOn() || pcBottomOn());
+
+    let btnClass = 'is-locked';
+    let btnIcon = 'lock';
+    let btnLabel = 'Nyalakan';
+    let btnTitle = 'Selesaikan langkah sebelumnya.';
+
+    if (state.mode === 'on') {
+      if (running) {
+        btnClass = 'is-running'; btnIcon = 'check'; btnLabel = 'Menyala'; btnTitle = 'Grup VM ruangan sedang berjalan.';
+      } else if (outageSimulated) {
+        btnClass = 'is-locked'; btnIcon = 'lock'; btnLabel = 'R. Asisten Padam'; btnTitle = 'PC Control Ruangan Asisten tidak menyala saat mati lampu.';
+      } else if (canTurnOn) {
+        btnClass = 'power-on'; btnIcon = 'power'; btnLabel = 'Nyalakan (R. Asisten)'; btnTitle = 'Nyalakan VM dari PC Control Ruangan Asisten.';
+      } else {
+        btnClass = 'is-locked'; btnIcon = 'lock'; btnLabel = 'Nyalakan'; btnTitle = 'Selesaikan langkah 1–4 dan verifikasi Master View terlebih dahulu.';
+      }
+    } else {
+      if (running && canTurnOff) {
+        btnClass = 'power-off'; btnIcon = 'power';
+        btnLabel = outageSimulated ? 'Matikan (PC Bawah)' : 'Matikan VM';
+        btnTitle = outageSimulated
+          ? 'Matikan VM darurat melalui PC Control Server bawah rack (UPS).'
+          : 'Matikan VM melalui PC Control.';
+      } else if (running) {
+        btnClass = 'is-locked'; btnIcon = 'lock'; btnLabel = 'Matikan'; btnTitle = 'UPS/PC Control tidak aktif.';
+      } else {
+        btnClass = 'is-offstate'; btnIcon = 'check'; btnLabel = 'Mati'; btnTitle = 'VM ruangan sudah dimatikan.';
+      }
+    }
+
+    const screen = img
+      ? `<img src="${img}" alt="Pratinjau tampilan ${vm.name}">`
+      : `<div class="vm-placeholder">${icon('image')}<strong>${vm.name}</strong><span>Slot tangkapan layar VM Ruangan ${vm.room}</span></div>`;
+
+    const miniCols = vm.columns.map((srv, idx) =>
+      `<span class="vm-mini-col" title="Kolom ${idx + 1}: Server ${srv}"><small>K${idx + 1}</small>S${srv}</span>`
+    ).join('');
+
+    return `
+      <article class="vm-card" data-vm-card="${vm.id}">
+        <div class="vm-screen">
+          ${screen}
+          <div class="vm-screen-top">
+            <span class="vm-state-chip ${running ? 'is-on' : ''}"><i></i>${running ? 'Menyala' : 'Mati'}</span>
+            <span class="vm-screen-actions">
+              <button type="button" class="vm-img-btn" data-vm-upload="${vm.id}" title="${img ? 'Ganti gambar VM' : 'Muat gambar VM'}">
+                ${icon('upload')}${img ? 'Ganti' : 'Isi gambar'}
+              </button>
+              ${img ? `<button type="button" class="vm-img-btn remove" data-vm-remove="${vm.id}" aria-label="Hapus gambar ${vm.name}" title="Hapus gambar">${icon('trash')}</button>` : ''}
+            </span>
+          </div>
+        </div>
+        <div class="vm-body">
+          <div class="vm-meta-row">
+            <span class="vm-id">RUANG ${vm.room}${vm.direction === 'rtl' ? ' · KANAN→KIRI' : ''}</span>
+            <span class="vm-host">${vm.host}</span>
+          </div>
+          <div>
+            <h3>${vm.name}</h3>
+            <p>${vm.desc}</p>
+          </div>
+          <div class="vm-mini-cols" aria-label="Mapping kolom 1 sampai 7 ${vm.name}">
+            ${miniCols}
+          </div>
+          <div class="vm-foot">
+            <span class="vm-foot-status ${running ? 'is-on' : ''}"><i></i>${running ? '7 kolom berjalan' : 'VM berhenti'}</span>
+            <button type="button" class="vm-btn ${btnClass}" data-vm-toggle="${vm.id}" aria-label="${btnLabel} ${vm.name}" title="${btnTitle}">
+              ${icon(btnIcon)} ${btnLabel}
+            </button>
+          </div>
+        </div>
+        <input type="file" accept="image/*" hidden data-vm-file="${vm.id}">
+      </article>`;
+  }
+
+  function renderVms() {
+    const grid = $('#vmGrid');
+    if (grid) grid.innerHTML = VM_DEFS.map(vmCardHTML).join('');
+
+    const consoleBox = $('#vmConsole');
+    if (consoleBox) consoleBox.classList.toggle('is-outage', outageSimulated);
+
+    const asistenState = $('#asistenConsoleState');
+    if (asistenState) {
+      const on = pcAsistenOn();
+      asistenState.className = 'console-status ' + (on ? 'is-on' : 'is-off');
+      asistenState.innerHTML = `<i></i>${on ? 'Menyala (Normal)' : 'Padam (Mati Lampu)'}`;
+    }
+
+    const bottomState = $('#vmConsoleState');
+    if (bottomState) {
+      const on = pcBottomOn();
+      bottomState.className = 'console-status ' + (on ? 'is-on' : 'is-off');
+      bottomState.innerHTML = `<i></i>${on ? (outageSimulated ? 'Aktif (Backup UPS)' : 'Siaga (UPS ON)') : 'Nonaktif'}`;
+    }
+
+    const outageBtn = $('#outageToggle');
+    const outageText = $('#outageBtnText');
+    if (outageBtn) {
+      outageBtn.classList.toggle('is-active', outageSimulated);
+      outageBtn.setAttribute('aria-pressed', String(outageSimulated));
+    }
+    if (outageText) {
+      outageText.textContent = outageSimulated ? 'Simulasi Mati Lampu: AKTIF' : 'Simulasi Mati Lampu: OFF';
+    }
+
+    const count = $('#vmCount');
+    if (count) count.textContent = `${vmOnCount()} / ${VM_DEFS.length}`;
+
+    const hint = $('#vmHint');
+    if (hint) hint.textContent = vmHintText();
+  }
+
+  /* ---------- Combined render ---------- */
+  function renderAll() {
+    const active = document.activeElement;
+    let restore = null;
+    if (active && active.matches) {
+      if (active.matches('[data-unit]')) restore = `[data-unit="${active.dataset.unit}"][data-ctx="${active.dataset.ctx}"]`;
+      else if (active.matches('[data-vm-toggle]')) restore = `[data-vm-toggle="${active.dataset.vmToggle}"]`;
+      else if (active.matches('[data-action]')) restore = `[data-action="${active.dataset.action}"]`;
+    }
+
+    renderRacks('mapping', $('#mappingRacks'));
+    renderRacks('sim', $('#simRacks'));
+    renderInspector();
+    renderDenahSection();
+    renderProcedure();
+    renderVms();
+
+    if (restore) {
+      let el = null;
+      try { el = document.querySelector(restore); } catch (e) { el = null; }
+      if (!el && restore.indexOf('[data-action]') === 0) {
+        el = document.querySelector('#procedureBoard [data-action]');
+      }
+      if (el && document.contains(el)) {
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+      }
+    }
+  }
+
+  /* ---------- Toast ---------- */
+  function toast(message, type) {
+    const el = $('#toast');
+    const msg = $('#toastMsg');
+    const ic = $('#toastIcon');
+    if (!el || !msg) return;
+    const t = type || 'info';
+    msg.textContent = message;
+    el.classList.remove('info', 'success', 'warn');
+    el.classList.add(t);
+    if (ic) ic.innerHTML = icon(t === 'success' ? 'check' : (t === 'warn' ? 'alert' : 'info'));
+    el.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('is-visible');
+    }, 4200);
+  }
+
+  /* ---------- Operational Actions ---------- */
+  function doTurnOnStopkontak() {
+    if (state.stopkontak) {
+      toast('Stopkontak sudah dalam keadaan menyala.', 'info');
+      return;
+    }
+    state.stopkontak = true;
+    renderAll();
+    toast('Langkah 1 selesai: Stopkontak merah menyala — Router Core & Switch Core aktif.', 'success');
+  }
+
+  function doTurnOnUps() {
+    if (!state.stopkontak) {
+      toast('Nyalakan stopkontak belakang terlebih dahulu (Langkah 1).', 'warn');
+      return;
+    }
+    if (state.ups) {
+      toast('UPS sudah dalam keadaan ON (I).', 'info');
+      return;
+    }
+    state.ups = true;
+    renderAll();
+    toast('Langkah 2 selesai: UPS ON (I) — lanjutkan menyalakan server mulai dari Server 1.', 'success');
+  }
+
+  function doTurnOnServer(id) {
+    if (id === 'server-4') {
+      toast('Server 4 tidak dipakai dan dilewati dalam prosedur.', 'warn');
+      return;
+    }
+    if (id === 'server-2') {
+      toast('Server 2 menyala otomatis saat Server 3 dinyalakan — tidak perlu ditekan manual.', 'info');
+      return;
+    }
+    if (!state.stopkontak || !state.ups) {
+      toast('Selesaikan Langkah 1 (Stopkontak) dan Langkah 2 (UPS ON) terlebih dahulu.', 'warn');
+      return;
+    }
+    if (state.servers[id]) {
+      toast(`${UNITS[id].name} sudah menyala.`, 'info');
+      return;
+    }
+    const expected = nextServerId();
+    if (expected && id !== expected) {
+      toast(`Urutan belum tepat: nyalakan ${UNITS[expected].name} terlebih dahulu.`, 'warn');
+      pulseSimUnit(expected);
+      return;
+    }
+    state.servers[id] = true;
+    if (id === 'server-3') {
+      state.servers['server-2'] = true;
+      renderAll();
+      toast('Server 3 menyala — Server 2 ikut menyala otomatis! Lanjut ke Server 5 (Server 4 dilewati).', 'success');
+      return;
+    }
+    renderAll();
+    if (allServersOn()) {
+      toast('Langkah 3 selesai: Seluruh 6 server produksi sudah menyala! Lanjut periksa Master View.', 'success');
+    } else {
+      const nxt = nextServerId();
+      toast(`${UNITS[id].name} menyala. Selanjutnya nyalakan ${UNITS[nxt].name}.`, 'success');
+    }
+  }
+
+  function doVerifyMasterView() {
+    if (!allServersOn()) {
+      toast('Pastikan seluruh server aktif (1, 3, 2, 5, 6, 7) sudah menyala terlebih dahulu.', 'warn');
+      return;
+    }
+    if (state.masterVerified) {
+      toast('Master View sudah diverifikasi. Silakan nyalakan VM melalui PC Control Ruangan Asisten.', 'info');
+      return;
+    }
+    state.masterVerified = true;
+    renderAll();
+    toast('Master View terverifikasi menyala semua! Sekarang nyalakan VM di PC Control Ruangan Asisten.', 'success');
+  }
+
+  function doTurnOnAllVms() {
+    if (!state.masterVerified || !allServersOn()) {
+      toast('Pastikan seluruh server menyala dan Master View sudah diverifikasi terlebih dahulu.', 'warn');
+      return;
+    }
+    if (outageSimulated) {
+      toast('Tidak dapat menyalakan VM: Simulasi Mati Lampu aktif sehingga PC Control Ruangan Asisten padam.', 'warn');
+      return;
+    }
+    VM_DEFS.forEach(vm => { state.vms[vm.id] = true; });
+    renderAll();
+    toast('Seluruh VM Ruangan 121, 122, 124, dan 125 berhasil dinyalakan dari PC Control Ruangan Asisten!', 'success');
+  }
+
+  function doTurnOffAllVms() {
+    if (!pcAsistenOn() && !pcBottomOn()) {
+      toast('PC Control tidak aktif.', 'warn');
+      return;
+    }
+    VM_DEFS.forEach(vm => { state.vms[vm.id] = false; });
+    renderAll();
+    const via = outageSimulated ? 'PC Control Server (bawah rack · backup UPS)' : 'PC Control';
+    toast(`Semua VM Ruangan 121–125 berhasil dimatikan via ${via}. Lanjutkan mematikan server.`, 'success');
+  }
+
+  function doTurnOffAllServers() {
+    if (anyVmsOn()) {
+      toast('Matikan seluruh VM terlebih dahulu sebelum mematikan server fisik.', 'warn');
+      return;
+    }
+    ACTIVE_SERVERS.forEach(id => { state.servers[id] = false; });
+    state.masterVerified = false;
+    renderAll();
+    const via = outageSimulated ? 'PC Control Server bawah rack' : 'PC Control';
+    toast(`Semua server telah dimatikan via ${via} (indikator oranye, Master View mati). Lanjut matikan UPS.`, 'success');
+  }
+
+  function doTurnOffUps() {
+    if (anyVmsOn() || anyServerOn()) {
+      toast('DILARANG mematikan UPS sebelum semua VM dan server dimatikan!', 'warn');
+      return;
+    }
+    if (!state.ups) {
+      toast('UPS sudah dalam keadaan OFF (0).', 'info');
+      return;
+    }
+    state.ups = false;
+    renderAll();
+    toast('Langkah 2 selesai: UPS dimatikan (0 = OFF). Lanjutkan mematikan stopkontak belakang.', 'success');
+  }
+
+  function doTurnOffStopkontak() {
+    if (anyVmsOn() || anyServerOn()) {
+      toast('Pastikan semua VM dan server sudah mati terlebih dahulu!', 'warn');
+      return;
+    }
+    if (state.ups) {
+      toast('Matikan UPS (Langkah 2) terlebih dahulu sebelum mematikan stopkontak.', 'warn');
+      return;
+    }
+    if (!state.stopkontak) {
+      toast('Stopkontak sudah dalam keadaan OFF.', 'info');
+      return;
+    }
+    state.stopkontak = false;
+    renderAll();
+    toast('Langkah 3 selesai: Stopkontak belakang dimatikan — seluruh sistem aman.', 'success');
+  }
+
+  function handleSimRackClick(id) {
+    if (CORE_IDS.indexOf(id) !== -1) {
+      toast(`${UNITS[id].name} mengikuti daya Stopkontak secara otomatis (${state.stopkontak ? 'Menyala' : 'Mati'}).`, 'info');
+      return;
+    }
+    if (state.mode === 'on') {
+      if (id === 'stopkontak') return doTurnOnStopkontak();
+      if (id === 'ups') return doTurnOnUps();
+      if (id.indexOf('server-') === 0) return doTurnOnServer(id);
+      if (id === 'master-view') return doVerifyMasterView();
+      if (id === 'pc-control') {
+        toast('Catatan: PC Control bawah rack bertugas mematikan VM/server saat mati lampu. Untuk menyalakan VM, gunakan PC Control di Ruangan Asisten (panel Monitor VM).', 'info');
+        const vmSec = $('#vm');
+        if (vmSec) vmSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    } else {
+      if (id === 'pc-control') {
+        if (anyVmsOn()) return doTurnOffAllVms();
+        if (anyServerOn()) return doTurnOffAllServers();
+        toast('Semua VM dan server sudah mati. Lanjutkan mematikan UPS (tombol 0).', 'info');
+        return;
+      }
+      if (id.indexOf('server-') === 0) {
+        if (id === 'server-4') {
+          toast('Server 4 tidak dipakai.', 'info');
+          return;
+        }
+        if (state.servers[id]) {
+          toast('Matikan server melalui PC Control (klik PC Control Server atau tombol pada Langkah 1), bukan menekan paksa di unit fisik.', 'warn');
+          pulseSimUnit('pc-control');
+        } else {
+          toast(`${UNITS[id].name} sudah mati (lampu oranye).`, 'info');
+        }
+        return;
+      }
+      if (id === 'master-view') {
+        toast(allServersOff()
+          ? 'Master View: seluruh lampu indikator server sudah mati. Aman melanjutkan ke UPS.'
+          : `Master View: masih ada ${activeServerCount()} server menyala. Matikan via PC Control terlebih dahulu.`,
+          allServersOff() ? 'success' : 'warn'
+        );
+        return;
+      }
+      if (id === 'ups') return doTurnOffUps();
+      if (id === 'stopkontak') return doTurnOffStopkontak();
+    }
+  }
+
+  function switchMode(newMode, silent) {
+    if (newMode !== 'on' && newMode !== 'off') return;
+    state = makeState(newMode);
+    if (newMode === 'on' && outageSimulated) {
+      outageSimulated = false;
+    }
+    renderAll();
+    if (!silent) {
+      toast(
+        newMode === 'on'
+          ? 'Mode Cara Menyalakan aktif: semua perangkat direset ke posisi mati.'
+          : 'Mode Cara Mematikan aktif: semua server & VM berada pada posisi menyala.',
+        'info'
+      );
+    }
+  }
+
+  function toggleSingleVm(vmId) {
+    const vm = vmById(vmId);
+    if (!vm) return;
+    if (state.mode === 'on') {
+      if (state.vms[vmId]) {
+        toast(`${vm.name} sudah berjalan.`, 'info');
+        return;
+      }
+      if (outageSimulated) {
+        toast('PC Control Ruangan Asisten sedang padam (Simulasi Mati Lampu aktif). Matikan simulasi mati lampu untuk menyalakan VM.', 'warn');
+        return;
+      }
+      if (!state.stopkontak || !state.ups || !allServersOn() || !state.masterVerified) {
+        toast('Selesaikan Langkah 1–4 (termasuk verifikasi Master View) sebelum menyalakan VM dari Ruangan Asisten.', 'warn');
+        return;
+      }
+      state.vms[vmId] = true;
+      renderAll();
+      toast(
+        allVmsOn()
+          ? `${vm.name} menyala — seluruh VM Ruangan 121–125 kini aktif!`
+          : `${vm.name} berhasil dinyalakan dari PC Control Ruangan Asisten.`,
+        'success'
+      );
+    } else {
+      if (!state.vms[vmId]) {
+        toast(`${vm.name} sudah dalam keadaan mati.`, 'info');
+        return;
+      }
+      if (!pcAsistenOn() && !pcBottomOn()) {
+        toast('Tidak ada PC Control yang aktif.', 'warn');
+        return;
+      }
+      state.vms[vmId] = false;
+      renderAll();
+      const via = outageSimulated ? 'PC Control Server (bawah rack)' : 'PC Control';
+      toast(
+        allVmsOff()
+          ? `${vm.name} dimatikan via ${via}. Semua VM sudah mati — sekarang matikan server di Langkah 1.`
+          : `${vm.name} berhasil dimatikan via ${via}.`,
+        'success'
+      );
+    }
+  }
+
+  /* ---------- Event Delegation ---------- */
+  document.addEventListener('click', function (e) {
+    const unitBtn = e.target.closest('[data-unit]');
+    if (unitBtn) {
+      const id = unitBtn.dataset.unit;
+      const ctx = unitBtn.dataset.ctx;
+      if (ctx === 'mapping') {
+        selectMappingUnit(id);
+        if (id.indexOf('server-') === 0 && VM_HOST_SERVERS.indexOf(id) !== -1) {
+          activeServerFilter = id;
+          renderDenahSection();
+        }
+      } else if (ctx === 'sim') {
+        handleSimRackClick(id);
+      }
+      return;
+    }
+
+    const srvFilterBtn = e.target.closest('[data-srv-filter]');
+    if (srvFilterBtn) {
+      activeServerFilter = srvFilterBtn.dataset.srvFilter;
+      if (activeServerFilter !== 'all' && UNITS[activeServerFilter]) {
+        selectedUnit = activeServerFilter;
+        renderRacks('mapping', $('#mappingRacks'));
+        renderInspector();
+      }
+      renderDenahSection();
+      return;
+    }
+
+    const denahCell = e.target.closest('[data-denah-cell]');
+    if (denahCell) {
+      const srvId = denahCell.dataset.denahCell;
+      const room = denahCell.dataset.room;
+      const col = denahCell.dataset.col;
+      activeServerFilter = activeServerFilter === srvId ? 'all' : srvId;
+      selectMappingUnit(srvId);
+      renderDenahSection();
+      toast(`Ruangan ${room} · Kolom ${col} dilayani oleh ${UNITS[srvId].name}.`, 'info');
+      return;
+    }
+
+    const distCard = e.target.closest('[data-dist-srv]');
+    if (distCard) {
+      const srvId = distCard.dataset.distSrv;
+      selectMappingUnit(srvId);
+      if (VM_HOST_SERVERS.indexOf(srvId) !== -1) {
+        activeServerFilter = activeServerFilter === srvId ? 'all' : srvId;
+        renderDenahSection();
+        toast(`Menyorot letak VM ${UNITS[srvId].name} pada denah ruangan.`, 'info');
+      } else {
+        const mapSec = $('#mapping');
+        if (mapSec) mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        toast(`Menampilkan detail ${UNITS[srvId].name} pada Mapping Rack.`, 'info');
+      }
+      return;
+    }
+
+    const inspDenah = e.target.closest('[data-inspector-denah]');
+    if (inspDenah) {
+      const srvId = inspDenah.dataset.inspectorDenah;
+      activeServerFilter = srvId;
+      renderDenahSection();
+      const sec = $('#denah-vm');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    const inspSim = e.target.closest('[data-inspector-sim]');
+    if (inspSim) {
+      const simSec = $('#simulasi');
+      if (simSec) simSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => pulseSimUnit(selectedUnit), 420);
+      return;
+    }
+
+    const modeBtn = e.target.closest('[data-mode-btn]');
+    if (modeBtn) {
+      switchMode(modeBtn.dataset.modeBtn, false);
+      return;
+    }
+
+    const actionBtn = e.target.closest('[data-action]');
+    if (actionBtn) {
+      const act = actionBtn.dataset.action;
+      if (act === 'stopkontak-on') doTurnOnStopkontak();
+      else if (act === 'ups-on') doTurnOnUps();
+      else if (act === 'next-server') {
+        const nxt = nextServerId();
+        if (nxt) doTurnOnServer(nxt);
+      }
+      else if (act === 'master-check') doVerifyMasterView();
+      else if (act === 'vms-on') doTurnOnAllVms();
+      else if (act === 'goto-vm') {
+        const vmSec = $('#vm');
+        const vmCon = $('#vmConsole');
+        if (vmSec) vmSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (vmCon) {
+          vmCon.classList.add('is-flash');
+          setTimeout(() => vmCon.classList.remove('is-flash'), 1300);
+        }
+      }
+      else if (act === 'vms-off') doTurnOffAllVms();
+      else if (act === 'servers-off') doTurnOffAllServers();
+      else if (act === 'ups-off') doTurnOffUps();
+      else if (act === 'stopkontak-off') doTurnOffStopkontak();
+      return;
+    }
+
+    const bannerBtn = e.target.closest('[data-banner-action]');
+    if (bannerBtn) {
+      const act = bannerBtn.dataset.bannerAction;
+      if (act === 'to-off') switchMode('off', false);
+      else if (act === 'reset') switchMode(state.mode, false);
+      return;
+    }
+
+    const vmToggle = e.target.closest('[data-vm-toggle]');
+    if (vmToggle) {
+      toggleSingleVm(vmToggle.dataset.vmToggle);
+      return;
+    }
+
+    const vmUpload = e.target.closest('[data-vm-upload]');
+    if (vmUpload) {
+      const id = vmUpload.dataset.vmUpload;
+      const input = $(`[data-vm-file="${id}"]`);
+      if (input) input.click();
+      return;
+    }
+
+    const vmRemove = e.target.closest('[data-vm-remove]');
+    if (vmRemove) {
+      const id = vmRemove.dataset.vmRemove;
+      delete vmImages[id];
+      saveVmImages();
+      renderVms();
+      toast('Gambar pratinjau VM dihapus.', 'info');
+      return;
+    }
+  });
+
+  /* Upload file gambar VM */
+  document.addEventListener('change', function (e) {
+    const fileInput = e.target.closest('[data-vm-file]');
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
+    const file = fileInput.files[0];
+    const id = fileInput.dataset.vmFile;
+    if (!file.type.startsWith('image/')) {
+      toast('Pilih berkas gambar (PNG, JPG, atau WebP).', 'warn');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () {
+      vmImages[id] = String(reader.result);
+      const saved = saveVmImages();
+      renderVms();
+      toast(
+        saved
+          ? 'Gambar tampilan VM berhasil dimuat dan disimpan di browser.'
+          : 'Gambar tampilan VM dimuat untuk sesi ini (ukuran melebihi batas simpan lokal).',
+        'success'
+      );
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* Toggle urutan tampilan Ruangan 124 */
+  const toggleR124Btn = $('#toggleR124Order');
+  if (toggleR124Btn) {
+    toggleR124Btn.addEventListener('click', function () {
+      r124PhysicalOrder = !r124PhysicalOrder;
+      renderDenahSection();
+      toast(
+        r124PhysicalOrder
+          ? 'Ruangan 124 ditampilkan sesuai posisi fisik denah (Kolom 1 di kanan → Kolom 7 di kiri).'
+          : 'Ruangan 124 ditampilkan urut nomor Kolom 1 → Kolom 7 (ingat: posisi fisik di denah dari kanan ke kiri).',
+        'info'
+      );
+    });
+  }
+
+  /* Simulasi Mati Lampu */
+  const outageBtn = $('#outageToggle');
+  if (outageBtn) {
+    outageBtn.addEventListener('click', function () {
+      outageSimulated = !outageSimulated;
+      if (outageSimulated && state.mode === 'on' && allServersOn()) {
+        /* Jika semua sudah nyala lalu diuji mati lampu, tawarkan atau tetap tampilkan efeknya */
+      }
+      renderAll();
+      toast(
+        outageSimulated
+          ? 'Simulasi Mati Lampu AKTIF: PC Control Ruangan Asisten padam! Gunakan PC Control Server (bawah rack, ditopang UPS) untuk mematikan VM & server.'
+          : 'Simulasi Mati Lampu dimatikan: Listrik kembali normal dan PC Control Ruangan Asisten menyala.',
+        outageSimulated ? 'warn' : 'success'
+      );
+    });
+  }
+
+  /* Reset simulasi */
+  const resetBtn = $('#resetSim');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      outageSimulated = false;
+      switchMode(state.mode, true);
+      toast('Simulasi direset ke kondisi awal.', 'info');
+    });
+  }
+
+  /* Navigasi mobile */
+  const navToggle = $('#navToggle');
+  const navLinks = $('#navLinks');
+  function closeMobileNav() {
+    if (!navToggle || !navLinks) return;
+    navLinks.classList.remove('open');
+    navToggle.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+  if (navToggle && navLinks) {
+    navToggle.addEventListener('click', function () {
+      const open = navLinks.classList.toggle('open');
+      navToggle.classList.toggle('is-open', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeMobileNav();
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.nav')) closeMobileNav();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMobileNav();
+    });
+  }
+
+  /* Scrollspy & tombol kembali ke atas */
+  const toTop = $('#toTop');
+  const backToTopBtn = $('#backToTopBtn');
+  const printBtn = $('#printBtn');
+  const sections = ['beranda', 'mapping', 'denah-vm', 'simulasi', 'vm']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+
+  function onScroll() {
+    const y = window.scrollY || window.pageYOffset;
+    if (toTop) toTop.classList.toggle('is-visible', y > 420);
+
+    let currentId = 'beranda';
+    const offset = y + 150;
+    sections.forEach(sec => {
+      if (sec.offsetTop <= offset) currentId = sec.id;
+    });
+    $$('#navLinks a:not(.nav-cta-mobile)').forEach(link => {
+      const href = link.getAttribute('href');
+      link.classList.toggle('is-active', href === '#' + currentId);
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  if (toTop) toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  if (backToTopBtn) backToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  if (printBtn) printBtn.addEventListener('click', () => window.print());
+
+  const yearEl = $('#year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  renderAll();
+  onScroll();
+})();
+</script>
+</body>
+</html>
